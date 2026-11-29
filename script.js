@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const expiryDate = new Date('2026-11-23T00:00:00+05:30'); // Midnight of November 22, 2026 in local time (+05:30)
         const currentDate = new Date();
         if (currentDate >= expiryDate) {
-            importantNotice.style.display = 'none';
+            importantNotice.style.display = '';
         }
     }
 
@@ -361,6 +361,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.portalTranslations.en.stat_last_sgbm_val = "22 Nov 2026";
                 window.portalTranslations.en.stat_next_sgbm_val = "To Be Updated";
                 window.portalTranslations.en.stat_sgbm_count_val = "2";
+                window.portalTranslations.en.val_pmc_status_val = "TriArch D.S Appointed (22 Nov 2026)";
+                window.portalTranslations.en.stat_last_updated_val = "29 Nov 2026";
             }
             // Hindi
             if (window.portalTranslations.hi) {

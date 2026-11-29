@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261129">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -50,6 +50,7 @@
             <nav id="mainNav">
                 <ul>
                     <li><a href="#heroSection" id="navHome" data-i18n="nav_home">Home</a></li>
+                    <li><a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" id="nav2ndSgbmMom" data-i18n="nav_2nd_sgbm_mom" style="color: #F59E0B; font-weight: 700;">2nd SGBM MoM</a></li>
                     <li><a href="#pmcEvaluationSection" id="navPmcChart" data-i18n="nav_pmc_chart">PMC Evaluation</a></li>
                     <li><a href="#portalSection" id="navPortal" data-i18n="nav_portal">Document Portal</a></li>
                     <li><a href="#aboutRedev" id="navAbout" data-i18n="nav_about">Redevelopment Info</a></li>
@@ -76,17 +77,20 @@
     <section class="important-notice-section" id="importantNoticeSection">
         <div class="notice-container">
             <div class="notice-content">
-                <span class="notice-badge"><i class="fas fa-exclamation-circle"></i> <span data-i18n="important_notice_badge">IMPORTANT NOTICE</span></span>
+                <span class="notice-badge"><i class="fas fa-check-circle"></i> <span data-i18n="important_notice_badge">2ND SGBM OUTCOME</span></span>
                 <span class="notice-text" data-i18n="important_notice_text">
-                    Special General Body Meeting (SGBM) notice for the selection and appointment of Project Management Consultant (PMC) is now available for download. SGBM is scheduled on Sunday, 22 Nov 2026 from 10:00 AM to 3:00 PM at Shri Siddhivinayak Mandir Hall, First Floor. All members are requested to attend.
+                    In the 2nd Special General Body Meeting (SGBM) held on Sunday, 22 Nov 2026 (57 members present), TriArch D.S (TriArch Design Studio) was unanimously appointed as Project Management Consultant (PMC). Signed Minutes of Meeting and SGBM event photos are now published.
                 </span>
             </div>
             <div class="notice-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+                <a href="#sgbmGallery" class="btn-notice-chart" id="btnImportantNoticePhotos">
+                    <i class="fas fa-images"></i> <span>SGBM Photos</span>
+                </a>
                 <a href="#pmcEvaluationSection" class="btn-notice-chart" id="btnImportantNoticeChart">
                     <i class="fas fa-chart-line"></i> <span data-i18n="btn_view_pmc_chart">View PMC Chart</span>
                 </a>
-                <a href="documents/2nd_SGBM_Notice.pdf" download class="btn-notice-download" id="btnImportantNoticeDownload">
-                    <i class="fas fa-download"></i> <span data-i18n="btn_download">Download</span>
+                <a href="documents/2nd_SGBM_Minutes.pdf" download class="btn-notice-download" id="btnImportantNoticeDownload">
+                    <i class="fas fa-download"></i> <span data-i18n="btn_minutes">Minutes</span>
                 </a>
             </div>
         </div>
@@ -124,11 +128,11 @@
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_pmc_status">PMC Status</span>
-                        <span class="hero-stat-val" data-i18n="val_pmc_status_val">Selection SGBM on 22 Nov 2026</span>
+                        <span class="hero-stat-val" data-i18n="val_pmc_status_val">TriArch D.S Appointed (22 Nov 2026)</span>
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_sgbm_count">Total SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">1</span>
+                        <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">2</span>
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_agm_count">Total AGM</span>
@@ -136,11 +140,11 @@
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_last_sgbm">Last SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">02 Aug 2026</span>
+                        <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">22 Nov 2026</span>
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_next_sgbm">Next SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">22 Nov 2026</span>
+                        <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">To Be Updated</span>
                     </div>
                     <div class="hero-stat-row">
                         <span class="hero-stat-label" data-i18n="stat_last_agm">Last AGM</span>
@@ -152,7 +156,7 @@
                     </div>
                     <div class="hero-stat-row" style="border: none;">
                         <span class="hero-stat-label" data-i18n="stat_last_updated">Website Last Updated</span>
-                        <span class="hero-stat-val" data-i18n="stat_last_updated_val">19 Nov 2026</span>
+                        <span class="hero-stat-val" data-i18n="stat_last_updated_val">29 Nov 2026</span>
                     </div>
                 </div>
             </div>
@@ -168,7 +172,7 @@
             </div>
             <div class="progress-timeline-container">
                 <div class="progress-line">
-                    <div class="progress-line-fill" style="width: 20%;"></div>
+                    <div class="progress-line-fill" style="width: 40%;"></div>
                 </div>
                 <div class="progress-steps">
                     <!-- Step 1 -->
@@ -183,25 +187,25 @@
                         </div>
                     </div>
                     <!-- Step 2 -->
+                    <div class="progress-step completed">
+                        <div class="step-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="step-content">
+                            <span class="step-status" data-i18n="status_completed">Completed</span>
+                            <h4 data-i18n="stage_2_title">PMC Appointment</h4>
+                            <p data-i18n="stage_2_desc">Selecting &amp; Appointing TriArch D.S</p>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
                     <div class="progress-step active">
                         <div class="step-icon">
                             <i class="fas fa-spinner fa-spin"></i>
                         </div>
                         <div class="step-content">
-                            <span class="step-status" data-i18n="status_active">Active Phase</span>
-                            <h4 data-i18n="stage_2_title">PMC Appointment</h4>
-                            <p data-i18n="stage_2_desc">Selecting & Appointing Project Consultant</p>
-                        </div>
-                    </div>
-                    <!-- Step 3 -->
-                    <div class="progress-step pending">
-                        <div class="step-icon">
-                            <i class="fas fa-file-invoice"></i>
-                        </div>
-                        <div class="step-content">
-                            <span class="step-status" data-i18n="status_pending">Upcoming</span>
+                            <span class="step-status" data-i18n="status_awaiting">Awaiting Soon</span>
                             <h4 data-i18n="stage_3_title">Feasibility Report</h4>
-                            <p data-i18n="stage_3_desc">Technical & Financial Feasibility Study</p>
+                            <p data-i18n="stage_3_desc">Technical &amp; Financial Feasibility Study</p>
                         </div>
                     </div>
                     <!-- Step 4 -->
@@ -576,8 +580,31 @@
                 <div class="col-action" data-i18n="table_col_action">Action</div>
             </div>
 
-            <!-- 1. 2nd SGBM Notice (PMC Selection) -->
-            <!-- PMC Comparative Evaluation Chart -->
+            <!-- 1. 2nd SGBM Minutes of Meeting -->
+            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" id="docCard2ndSgbmMinutes" data-title-en="2nd SGBM Minutes of Meeting (PMC Appointment - TriArch D.S)">
+                <div class="col-title">
+                    <h3 class="doc-title" data-i18n="doc_2nd_sgbm_minutes">2nd SGBM Minutes of Meeting (PMC Appointment)</h3>
+                </div>
+                <div class="col-category">
+                    <span class="doc-display-category" data-i18n="filter_sgbm">SGBM</span>
+                </div>
+                <div class="col-date">
+                    <i class="far fa-calendar-alt"></i> <span data-i18n="doc_date_2nd_sgbm_mom">22 Nov 2026</span>
+                </div>
+                <div class="col-format">
+                    <span class="doc-type"><i class="fas fa-file-pdf"></i> <span data-i18n="badge_pdf">PDF File</span></span>
+                </div>
+                <div class="col-status">
+                    <span class="doc-category-tag" data-i18n="filter_sgbm" style="display:none;">SGBM</span>
+                </div>
+                <div class="col-action">
+                    <a href="documents/2nd_SGBM_Minutes.pdf" download class="btn-download" id="btnDownload2ndSgbmMinutes">
+                        <i class="fas fa-download"></i> <span data-i18n="btn_download">Download</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. PMC Comparative Evaluation Chart -->
             <div class="doc-card doc-table-row category-annexures" data-category="annexures" id="docCardPmcEvalChart" data-title-en="PMC Comparative Evaluation Chart (3 Shortlisted PMCs)">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_pmc_eval_chart">PMC Comparative Evaluation Chart (3 Shortlisted PMCs)</h3>
@@ -1148,18 +1175,47 @@
                         <h4 class="meeting-card-title" data-i18n="m_3_title">2nd SGBM (Special General Body Meeting)</h4>
                         <div class="meeting-card-meta">
                             <span class="meta-date"><i class="far fa-calendar-alt"></i> <strong data-i18n="history_date">Date: </strong><span data-i18n="m_3_date">22 Nov 2026</span></span>
-                            <span class="meta-status scheduled"><i class="fas fa-clock"></i> <strong data-i18n="history_status">Status: </strong><span data-i18n="m_status_scheduled">Scheduled</span></span>
+                            <span class="meta-status completed"><i class="fas fa-check-circle"></i> <strong data-i18n="history_status">Status: </strong><span data-i18n="m_status_completed">Completed</span></span>
                             <span class="doc-category-tag" style="display:none;"></span>
                         </div>
-                        <p class="meeting-card-desc" data-i18n="m_3_desc">Presentations by 3 shortlisted Project Management Consultants (PMCs), followed by Q&A and final selection of PMC for redevelopment.</p>
-                        <div class="meeting-card-links">
+                        <p class="meeting-card-desc" data-i18n="m_3_desc">57 members attended presentations by 3 shortlisted PMCs and unanimously appointed TriArch D.S (TriArch Design Studio) as PMC.</p>
+                        <div class="meeting-card-links" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
                             <a href="documents/2nd_SGBM_Notice.pdf" download class="meeting-doc-btn btn-download">
                                 <i class="fas fa-download"></i> <span data-i18n="btn_notice">Notice</span>
                             </a>
+                            <a href="documents/2nd_SGBM_Minutes.pdf" download class="meeting-doc-btn btn-download">
+                                <i class="fas fa-download"></i> <span data-i18n="btn_minutes">Minutes</span>
+                            </a>
                             <a href="#pmcEvaluationSection" class="meeting-doc-btn btn-download" style="background-color: var(--primary);"><i class="fas fa-chart-line"></i> <span data-i18n="btn_eval_chart">Evaluation Chart</span></a>
+                            <a href="#sgbmGallery" class="meeting-doc-btn btn-download" style="background-color: var(--accent); color: #0f172a;"><i class="fas fa-images"></i> <span>Photos (13)</span></a>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2nd SGBM Photo Gallery Section -->
+    <section id="sgbmGallery" class="meeting-history-section" style="padding-top: 2rem;">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-camera"></i> 2nd SGBM Photo Gallery (22 Nov 2026)</h2>
+                <p>Shri Siddhivinayak Mandir Hall, Sector 5, Airoli &bull; 57 Members Present &bull; Unanimous Appointment of TriArch D.S as PMC (EXIF/GPS metadata stripped).</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
+                <a href="public/images/sgbm-2/sgbm-2-01.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-01.jpg" alt="2nd SGBM Photo 1" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-02.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-02.jpg" alt="2nd SGBM Photo 2" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-03.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-03.jpg" alt="2nd SGBM Photo 3" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-04.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-04.jpg" alt="2nd SGBM Photo 4" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-05.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-05.jpg" alt="2nd SGBM Photo 5" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-06.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-06.jpg" alt="2nd SGBM Photo 6" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-07.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-07.jpg" alt="2nd SGBM Photo 7" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-08.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-08.jpg" alt="2nd SGBM Photo 8" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-09.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-09.jpg" alt="2nd SGBM Photo 9" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-10.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-10.jpg" alt="2nd SGBM Photo 10" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-11.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-11.jpg" alt="2nd SGBM Photo 11" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-12.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-12.jpg" alt="2nd SGBM Photo 12" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
+                <a href="public/images/sgbm-2/sgbm-2-13.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-13.jpg" alt="2nd SGBM Photo 13" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
             </div>
         </div>
     </section>
@@ -1199,8 +1255,13 @@
                             <i class="fas fa-envelope"></i>
                         </div>
                         <div>
-                            <div class="contact-label" data-i18n="label_email">Email Address</div>
-                             <div class="contact-val"><a href="mailto:committee@ashianasociety.com">committee@ashianasociety.com</a></div>
+                            <div class="contact-label" data-i18n="label_email">Email Address or WhatsApp</div>
+                             <div class="contact-val">
+                                <a href="mailto:committee@ashianasociety.com">committee@ashianasociety.com</a>
+                                <div style="margin-top: 0.35rem; font-size: 0.9rem; color: var(--text-muted);">
+                                    <i class="fab fa-whatsapp" style="color: #16a34a;"></i> Official Managing Committee WhatsApp Group (contact via <a href="mailto:committee@ashianasociety.com">committee@ashianasociety.com</a>)
+                                </div>
+                             </div>
                         </div>
                     </div>
 
@@ -1275,7 +1336,7 @@
     </button>
 
     <!-- Scripts -->
-    <script src="translations.js"></script>
-    <script src="script.js"></script>
+    <script src="translations.js?v=20261129"></script>
+    <script src="script.js?v=20261129"></script>
 </body>
 </html>
