@@ -503,3 +503,146 @@ document.addEventListener('DOMContentLoaded', () => {
     applyLanguage(currentLang);
 });
 
+
+// 10. Committee Feedback Form (Get In Touch -> POST /api/feedback)
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('committeeFeedbackForm');
+    if (!form) return;
+
+    const nameEl = document.getElementById('fbName');
+    const flatEl = document.getElementById('fbFlat');
+    const mobileEl = document.getElementById('fbMobile');
+    const emailEl = document.getElementById('fbEmail');
+    const messageEl = document.getElementById('fbMessage');
+    const charCounterEl = document.getElementById('fbCharCounter');
+    const consentEl = document.getElementById('fbConsent');
+    const honeypotEl = document.getElementById('fbWebsiteUrl');
+    const humanCheckEl = document.getElementById('fbHumanCheck');
+    const turnstileWidgetEl = document.getElementById('fbTurnstileWidget');
+    const captchaFallbackEl = document.getElementById('fbCaptchaFallback');
+    const submitBtn = document.getElementById('fbSubmitBtn');
+    const submitLabel = document.getElementById('fbSubmitLabel');
+    const toastEl = document.getElementById('fbFormToast');
+
+    let turnstileToken = '';
+    const siteKey = window.ASHIANA_TURNSTILE_SITE_KEY || '';
+
+    if (siteKey && turnstileWidgetEl) {
+        if (captchaFallbackEl) captchaFallbackEl.style.display = 'none';
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+            if (window.turnstile) {
+                window.turnstile.render(turnstileWidgetEl, {
+                    sitekey: siteKey,
+                    callback: (token) => { turnstileToken = token; },
+                    'expired-callback': () => { turnstileToken = ''; },
+                });
+            }
+        };
+        document.head.appendChild(script);
+    }
+
+    if (messageEl && charCounterEl) {
+        messageEl.addEventListener('input', () => {
+            charCounterEl.textContent = `${messageEl.value.length} / 1000`;
+        });
+    }
+
+    function showToast(kind, text) {
+        if (!toastEl) return;
+        toastEl.className = `alert-box ${kind === 'success' ? 'alert-success' : 'alert-error'}`;
+        toastEl.textContent = text;
+        toastEl.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (toastEl) toastEl.style.display = 'none';
+
+        const name = (nameEl?.value || '').trim();
+        const flat = (flatEl?.value || '').trim();
+        const mobile = (mobileEl?.value || '').trim();
+        const email = (emailEl?.value || '').trim();
+        const message = (messageEl?.value || '').trim();
+        const consent = Boolean(consentEl?.checked);
+        const websiteUrl = honeypotEl?.value || '';
+
+        if (name.length < 2) {
+            showToast('error', 'Please enter your full name (at least 2 characters).');
+            nameEl?.focus();
+            return;
+        }
+        if (mobile && !/^[+\d\s()-]{7,20}$/.test(mobile)) {
+            showToast('error', 'Please enter a valid mobile number.');
+            mobileEl?.focus();
+            return;
+        }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast('error', 'Please enter a valid email address.');
+            emailEl?.focus();
+            return;
+        }
+        if (message.length < 5 || message.length > 1000) {
+            showToast('error', 'Please enter a message between 5 and 1000 characters.');
+            messageEl?.focus();
+            return;
+        }
+        if (!consent) {
+            showToast('error', 'Please confirm the consent checkbox before submitting.');
+            consentEl?.focus();
+            return;
+        }
+
+        const resolvedCaptcha = siteKey
+            ? turnstileToken
+            : (humanCheckEl?.checked ? 'ashiana_turnstile_fallback_ok' : '');
+        if (!resolvedCaptcha) {
+            showToast('error', 'Please complete the human verification check.');
+            return;
+        }
+
+        const endpoint = window.ASHIANA_FEEDBACK_API_URL || form.getAttribute('data-feedback-api') || '/api/feedback';
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Sending...';
+
+        try {
+            const resp = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name,
+                    flat,
+                    mobile,
+                    email,
+                    message,
+                    consent: true,
+                    turnstileToken: resolvedCaptcha,
+                    websiteUrl,
+                }),
+            });
+
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.ok) {
+                showToast('error', data.error || 'Unable to send feedback right now. Please email committee@ashianasociety.com.');
+                return;
+            }
+
+            showToast('success', data.message || 'Feedback sent to the Managing Committee.');
+            form.reset();
+            if (charCounterEl) charCounterEl.textContent = '0 / 1000';
+            turnstileToken = '';
+            if (siteKey && window.turnstile && turnstileWidgetEl) {
+                window.turnstile.reset(turnstileWidgetEl);
+            }
+        } catch {
+            showToast('error', 'Network error while sending feedback. Please email committee@ashianasociety.com.');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitLabel) submitLabel.textContent = 'Send Feedback to Committee';
+        }
+    });
+});

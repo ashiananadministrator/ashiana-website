@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261129">
+    <link rel="stylesheet" href="style.css?v=20261129b">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -1281,6 +1281,79 @@
                     </div>
                 </div>
 
+                <!-- Feedback & Committee WhatsApp/Email Form Panel -->
+                <div class="contact-form-panel" id="contactFormPanel">
+                    <h3 data-i18n="feedback_form_title">Send Feedback to Committee</h3>
+                    <p class="contact-form-subtitle" data-i18n="feedback_form_desc">
+                        Share suggestions, redevelopment questions, or society feedback directly with the Managing Committee.
+                    </p>
+
+                    <form id="committeeFeedbackForm" novalidate data-feedback-api="/api/feedback">
+                        <!-- Hidden honeypot trap -->
+                        <div class="sr-honeypot" aria-hidden="true">
+                            <label for="fbWebsiteUrl">Leave this field empty</label>
+                            <input type="text" id="fbWebsiteUrl" name="websiteUrl" tabindex="-1" autocomplete="off">
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="fbName"><span data-i18n="fb_label_name">Name</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
+                                <input type="text" id="fbName" name="name" class="form-control" required minlength="2" maxlength="100" placeholder="e.g. Rajesh Kulkarni" autocomplete="name">
+                            </div>
+                            <div class="form-group">
+                                <label for="fbFlat" data-i18n="fb_label_flat">Flat / Wing no. (optional)</label>
+                                <input type="text" id="fbFlat" name="flat" class="form-control" maxlength="40" placeholder="e.g. AL-6 / Bldg 2 - 204">
+                            </div>
+                        </div>
+
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label for="fbMobile" data-i18n="fb_label_mobile">Mobile (optional)</label>
+                                <input type="tel" id="fbMobile" name="mobile" class="form-control" maxlength="20" placeholder="+91 98XXXXXXXX" autocomplete="tel">
+                            </div>
+                            <div class="form-group">
+                                <label for="fbEmail" data-i18n="fb_label_email">Email (optional, for reply)</label>
+                                <input type="email" id="fbEmail" name="email" class="form-control" maxlength="160" placeholder="you@example.com" autocomplete="email">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fbMessage"><span data-i18n="fb_label_message">Message</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
+                            <textarea id="fbMessage" name="message" class="form-control" required minlength="5" maxlength="1000" placeholder="Write your feedback or query for the Managing Committee..."></textarea>
+                            <div class="form-char-row">
+                                <span data-i18n="fb_max_chars_hint">Max 1000 characters</span>
+                                <span id="fbCharCounter" aria-live="polite">0 / 1000</span>
+                            </div>
+                        </div>
+
+                        <label class="consent-label" for="fbConsent">
+                            <input type="checkbox" id="fbConsent" name="consent" required>
+                            <span data-i18n="fb_consent_text">I agree my feedback is shared with the Managing Committee</span>
+                        </label>
+
+                        <!-- Cloudflare Turnstile container (auto-renders when site key is configured; accessible fallback in dev) -->
+                        <div class="captcha-box" id="fbCaptchaBox">
+                            <div id="fbTurnstileWidget"></div>
+                            <label class="captcha-fallback-label" id="fbCaptchaFallback">
+                                <input type="checkbox" id="fbHumanCheck">
+                                <span data-i18n="fb_captcha_check">Verify I am human (Cloudflare Turnstile protection)</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" id="fbSubmitBtn" class="btn-whatsapp-submit">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.31 20.62C8.76 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM17.85 16.06C17.61 16.74 16.45 17.35 15.89 17.43C15.38 17.51 14.74 17.54 14.03 17.31C13.6 17.17 13.05 16.99 12.35 16.69C9.4 15.42 7.47 12.44 7.32 12.24C7.17 12.04 6.12 10.65 6.12 9.2C6.12 7.75 6.88 7.04 7.15 6.75C7.42 6.46 7.74 6.39 7.94 6.39C8.14 6.39 8.34 6.39 8.51 6.4C8.69 6.41 8.94 6.33 9.18 6.91C9.43 7.5 10.02 8.95 10.09 9.1C10.16 9.25 10.21 9.42 10.12 9.61C10.03 9.81 9.98 9.93 9.83 10.11C9.68 10.28 9.52 10.49 9.39 10.62C9.24 10.77 9.09 10.93 9.26 11.23C9.43 11.53 10.02 12.49 10.9 13.27C12.03 14.28 12.98 14.59 13.28 14.74C13.58 14.89 13.75 14.86 13.93 14.66C14.11 14.46 14.7 13.77 14.9 13.47C15.1 13.17 15.3 13.22 15.58 13.32C15.86 13.42 17.33 14.15 17.63 14.3C17.93 14.45 18.13 14.52 18.2 14.64C18.27 14.77 18.27 15.38 17.85 16.06Z"/>
+                            </svg>
+                            <span id="fbSubmitLabel" data-i18n="fb_submit_btn">Send Feedback to Committee</span>
+                        </button>
+
+                        <div id="fbFormToast" class="alert-box" role="status" aria-live="polite"></div>
+
+                        <p class="privacy-note" data-i18n="fb_privacy_note">
+                            Privacy Note: Your feedback is shared strictly with the Ashiana CHS Managing Committee only via official committee email and WhatsApp notifications. You will never be added to any WhatsApp group.
+                        </p>
+                    </form>
+                </div>
 
             </div>
         </div>
@@ -1336,7 +1409,7 @@
     </button>
 
     <!-- Scripts -->
-    <script src="translations.js?v=20261129"></script>
-    <script src="script.js?v=20261129"></script>
+    <script src="translations.js?v=20261129b"></script>
+    <script src="script.js?v=20261129b"></script>
 </body>
 </html>

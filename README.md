@@ -88,3 +88,46 @@ For queries related to the website, please contact:
 ---
 
 © Ashiana Society. All rights reserved.
+
+
+---
+
+## Get In Touch Feedback Form — Email & WhatsApp Setup
+
+### 1. Environment Variables
+Copy `.env.example` to `.env.local` (or set them in Vercel / Node hosting):
+- **Email (`committee@ashianasociety.com`):** Set `RESEND_API_KEY` (or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).
+- **Bot Protection:** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (or `HCAPTCHA_SECRET_KEY`).
+- **WhatsApp Provider (`WHATSAPP_PROVIDER`):** `"cloud"` (default, official) or `"baileys"` (standalone relay).
+
+### 2. Option A (`WHATSAPP_PROVIDER="cloud"`): Obtaining Meta WhatsApp Cloud API Credentials
+1. Sign in to [Meta for Developers](https://developers.facebook.com/) and create a **Business** app, then add the **WhatsApp** product.
+2. In **WhatsApp > API Setup**, copy your **Phone Number ID** into `WHATSAPP_CLOUD_PHONE_NUMBER_ID`.
+3. In **Business Settings > System Users**, create a System User with `whatsapp_business_messaging` permission and generate a permanent token -> set `WHATSAPP_CLOUD_ACCESS_TOKEN`.
+4. Add comma-separated committee admin phone numbers (E.164 digits, e.g. `+919820000001,+919820000002`) to `COMMITTEE_ADMIN_NUMBERS`.
+5. *(Recommended)* Create an approved utility template in WhatsApp Manager so outside-24h-window alerts never fail, and set `WHATSAPP_CLOUD_TEMPLATE_NAME`.
+
+### 3. Option B (`WHATSAPP_PROVIDER="baileys"`): Standalone Group Relay & Finding `WHATSAPP_GROUP_JID`
+> **ToS & Ban Risk Warning:** Baileys uses the unofficial WhatsApp Web multi-device protocol. Always pair a **dedicated secondary phone number** (never a personal or primary society number), keep the bot in only the Managing Committee group, and keep rate limits (`3/hr`, `1/30s`) enabled to minimize account ban risk.
+
+1. Add the dedicated bot number to the **Ashiana Managing Committee WhatsApp Group**.
+2. Run the standalone service in `services/whatsapp-baileys/`:
+   ```bash
+   cd services/whatsapp-baileys
+   cp .env.example .env
+   npm install
+   npm run list-groups
+   ```
+3. Scan the QR code using the dedicated bot phone; copy the `<digits>@g.us` JID printed for the committee group into `WHATSAPP_GROUP_JID` (in both `services/whatsapp-baileys/.env` and the API server env).
+4. Start the relay (`npm start` or Docker via `services/whatsapp-baileys/Dockerfile`) behind an internal HTTPS URL (`BAILEYS_SERVICE_URL`) and share `BAILEYS_API_SECRET` with the API server.
+
+### 4. Deployment & Static-Site Integration
+- **Backend (`POST /api/feedback`):** Deploy the Next.js app to Vercel / Node (`npm run build && npm start`) with the environment variables above. CORS is restricted to `https://ashianasociety.com`.
+- **Static Frontend (`ashianasociety.com` on GitHub Pages):** If the API is hosted on a separate origin (e.g. `https://api.ashianasociety.com`), set `window.ASHIANA_FEEDBACK_API_URL = "https://api.ashianasociety.com/api/feedback"` and `window.ASHIANA_TURNSTILE_SITE_KEY = "<your-turnstile-site-key>"` before `script.js` loads (or host the entire Next.js app on `ashianasociety.com` so `/api/feedback` is same-origin).
+
+### 5. Manual Test Plan
+1. **Validation & Counter:** Submit empty form -> blocked with accessible `aria-live` error; type >1000 chars -> blocked at 1000.
+2. **Honeypot & Captcha:** Fill `#fbWebsiteUrl` via DevTools -> `POST /api/feedback` returns `400`.
+3. **Rate Limit:** Submit twice within 30 seconds -> second call returns `429 Retry-After`; 4th call within 1 hour returns `429`.
+4. **Dual Delivery:** Submit valid feedback with and without Email -> confirm `committee@ashianasociety.com` receives plain-text + HTML email (`Reply-To` set only when visitor gave email) and WhatsApp receives `"📩 New Feedback (website)..."` with IST timestamp.
+5. **Partial Failure:** Temporarily invalidate `RESEND_API_KEY` while WhatsApp succeeds -> endpoint returns `200 OK` and logs only non-PII error code.
