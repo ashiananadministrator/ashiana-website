@@ -60,15 +60,24 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     expect(email.html).toContain("&amp;");
     expect(escapeHtml(`'test'`)).toBe("&#39;test&#39;");
 
+    const customSubjectEmail = buildFeedbackEmailPayload({
+      name: "Rajesh",
+      subject: "Lift maintenance request\r\nBcc: evil@example.com",
+      message: "Please inspect lift #2",
+      timestampIst: "29 Nov 2026, 01:05 pm",
+    });
+    expect(customSubjectEmail.subject).toBe("Lift maintenance request Bcc: evil@example.com");
+
     const waText = formatCommitteeFeedbackWhatsAppText({
       name: "Rajesh",
       flat: "AL-6/204",
       mobile: "+91 9820000001",
+      subject: "Water tank",
       message: "Water pump check",
       timestampIst: "29 Nov 2026, 01:05 pm",
     });
     expect(waText).toBe(
-      "📩 New Feedback (website)\nName: Rajesh\nFlat: AL-6/204\nMobile: +91 9820000001\nMessage: Water pump check\nTime: 29 Nov 2026, 01:05 pm"
+      "📩 New Feedback (website)\nName: Rajesh\nFlat: AL-6/204\nMobile: +91 9820000001\nSubject: Water tank\nMessage: Water pump check\nTime: 29 Nov 2026, 01:05 pm"
     );
   });
 
@@ -427,6 +436,7 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
               flat: "AL-6/3/16",
               mobile: "+918655500007",
               email: "suhas@example.com",
+              subject: "Redevelopment query from AL-6/3/16",
               message: "Testing live public feedback delivery.",
               consent: true,
               turnstileToken: "ashiana_turnstile_fallback_ok",
@@ -443,6 +453,8 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
           expect(json.ok).toBe(true);
           expect(json.channels?.email?.sent).toBe(true);
           expect(json.channels?.whatsapp?.sent).toBe(true);
+          const resendPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body)) as { subject?: string };
+          expect(resendPayload.subject).toBe("Redevelopment query from AL-6/3/16");
         } finally {
           fetchSpy.mockRestore();
         }

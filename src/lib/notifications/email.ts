@@ -5,6 +5,7 @@ export interface CommitteeFeedbackEmailInput {
   flat?: string;
   mobile?: string;
   email?: string;
+  subject?: string;
   message: string;
   timestampIst: string;
 }
@@ -38,8 +39,11 @@ export function buildFeedbackEmailPayload(input: CommitteeFeedbackEmailInput): {
   const safeMobile = input.mobile && input.mobile.length > 0 ? input.mobile : "Not provided";
   const safeEmail = input.email && input.email.length > 0 ? input.email : "Not provided";
 
-  const subject = stripHeaderInjection(
-    `[Ashiana CHS Feedback] ${input.name}${input.flat ? ` (${input.flat})` : ""}`
+  const rawSubject = input.subject ? stripHeaderInjection(input.subject) : "";
+  const subject = (
+    rawSubject.length > 0
+      ? rawSubject
+      : stripHeaderInjection(`[Ashiana CHS Feedback] ${input.name}${input.flat ? ` (${input.flat})` : ""}`)
   ).slice(0, 140);
 
   const text = [

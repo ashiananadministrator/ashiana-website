@@ -13,6 +13,7 @@ export interface CommitteeFeedbackWhatsAppInput {
   name: string;
   flat?: string;
   mobile?: string;
+  subject?: string;
   message: string;
   timestampIst?: string;
 }
@@ -39,6 +40,7 @@ export function formatCommitteeFeedbackWhatsAppText(input: CommitteeFeedbackWhat
     `Name: ${input.name}`,
     `Flat: ${flatVal}`,
     `Mobile: ${mobileVal}`,
+    ...(input.subject && input.subject.length > 0 ? [`Subject: ${input.subject}`] : []),
     `Message: ${input.message}`,
     `Time: ${istTime}`,
   ].join("\n");

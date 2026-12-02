@@ -110,6 +110,7 @@ export const publicFeedbackSchema = z
       .refine((v) => v.length === 0 || z.string().email().safeParse(v).success, "Invalid email address.")
       .optional()
       .default(""),
+    subject: z.string().trim().max(140).optional().default(""),
     message: z.string().trim().min(5, "Message must be at least 5 characters.").max(1000),
     consent: z.literal(true, {
       errorMap: () => ({ message: "Consent is required to share feedback with the Managing Committee." }),
@@ -208,6 +209,7 @@ export async function processPublicFeedbackSubmission(
   const cleanFlat = sanitizePlainText(input.flat);
   const cleanMobile = sanitizePlainText(input.mobile);
   const cleanEmail = sanitizePlainText(input.email);
+  const cleanSubject = sanitizePlainText(input.subject);
   const cleanMessage = sanitizePlainText(input.message);
 
   if (cleanName.length < 2 || cleanMessage.length < 5) {
@@ -223,6 +225,7 @@ export async function processPublicFeedbackSubmission(
     name: cleanName,
     flat: cleanFlat,
     mobile: cleanMobile,
+    subject: cleanSubject || undefined,
     message: cleanMessage,
     timestampIst,
   });
@@ -239,6 +242,7 @@ export async function processPublicFeedbackSubmission(
       flat: cleanFlat,
       mobile: cleanMobile,
       email: cleanEmail || undefined,
+      subject: cleanSubject || undefined,
       message: cleanMessage,
       timestampIst,
     }),

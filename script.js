@@ -567,6 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const flatEl = document.getElementById('fbFlat');
     const mobileEl = document.getElementById('fbMobile');
     const emailEl = document.getElementById('fbEmail');
+    const subjectEl = document.getElementById('fbSubject');
     const messageEl = document.getElementById('fbMessage');
     const charCounterEl = document.getElementById('fbCharCounter');
     const consentEl = document.getElementById('fbConsent');
@@ -634,6 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const flat = (flatEl?.value || '').trim();
         const mobile = (mobileEl?.value || '').trim();
         const email = (emailEl?.value || '').trim();
+        const subject = (subjectEl?.value || '').trim();
         const message = (messageEl?.value || '').trim();
         const consent = Boolean(consentEl?.checked);
         const websiteUrl = honeypotEl?.value || '';
@@ -651,6 +653,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             showToast('error', 'Please enter a valid email address.');
             emailEl?.focus();
+            return;
+        }
+        if (subject.length < 3 || subject.length > 140) {
+            showToast('error', 'Please enter a feedback subject (3 to 140 characters).');
+            subjectEl?.focus();
             return;
         }
         if (message.length < 5 || message.length > 1000) {
@@ -699,7 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   mobile: mobile || 'Not provided',
                   ...(email ? { email } : {}),
                   message,
-                  _subject: `[Ashiana CHS Feedback] ${name}${flat ? ` (${flat})` : ''}`,
+                  _subject: subject,
                   _template: 'table',
                   _captcha: 'false',
                   _honey: websiteUrl,
@@ -709,6 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   flat,
                   mobile,
                   email,
+                  subject,
                   message,
                   consent: true,
                   turnstileToken: resolvedCaptcha,

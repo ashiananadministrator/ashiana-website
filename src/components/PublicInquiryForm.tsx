@@ -31,6 +31,7 @@ const clientFeedbackSchema = z.object({
     .max(160)
     .refine((v) => v.length === 0 || z.string().email().safeParse(v).success, "Valid email required")
     .optional(),
+  subject: z.string().trim().min(3, "Subject is required (min 3 characters)").max(140, "Max 140 characters"),
   message: z.string().trim().min(5, "Message must be at least 5 characters").max(1000, "Max 1000 characters"),
   consent: z.literal(true, {
     errorMap: () => ({ message: "Please agree that your feedback is shared with the Managing Committee" }),
@@ -43,6 +44,7 @@ export function PublicInquiryForm() {
   const [flat, setFlat] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -88,6 +90,7 @@ export function PublicInquiryForm() {
       flat: flat || undefined,
       mobile: mobile || undefined,
       email: email || undefined,
+      subject,
       message,
       consent,
       turnstileToken: resolvedToken,
@@ -109,6 +112,7 @@ export function PublicInquiryForm() {
           flat,
           mobile,
           email,
+          subject,
           message,
           consent: true,
           turnstileToken: resolvedToken,
@@ -129,6 +133,7 @@ export function PublicInquiryForm() {
       setFlat("");
       setMobile("");
       setEmail("");
+      setSubject("");
       setMessage("");
       setConsent(false);
       setHumanCheck(false);
@@ -227,6 +232,22 @@ export function PublicInquiryForm() {
             placeholder="you@example.com"
           />
         </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="fb-subject">
+          Subject <span className="text-rose-600">*</span>
+        </label>
+        <input
+          id="fb-subject"
+          required
+          minLength={3}
+          maxLength={140}
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+          placeholder="e.g., Redevelopment query / Lift maintenance"
+        />
       </div>
 
       <div>
