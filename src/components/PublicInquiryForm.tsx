@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { CheckCircle2, AlertTriangle } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Mail } from "lucide-react";
 
 declare global {
   interface Window {
@@ -317,16 +317,19 @@ export function PublicInquiryForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-50"
+        className="group inline-flex w-full items-center justify-center gap-2.5 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md disabled:opacity-50"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.31 20.62C8.76 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM17.85 16.06C17.61 16.74 16.45 17.35 15.89 17.43C15.38 17.51 14.74 17.54 14.03 17.31C13.6 17.17 13.05 16.99 12.35 16.69C9.4 15.42 7.47 12.44 7.32 12.24C7.17 12.04 6.12 10.65 6.12 9.2C6.12 7.75 6.88 7.04 7.15 6.75C7.42 6.46 7.74 6.39 7.94 6.39C8.14 6.39 8.34 6.39 8.51 6.4C8.69 6.41 8.94 6.33 9.18 6.91C9.43 7.5 10.02 8.95 10.09 9.1C10.16 9.25 10.21 9.42 10.12 9.61C10.03 9.81 9.98 9.93 9.83 10.11C9.68 10.28 9.52 10.49 9.39 10.62C9.24 10.77 9.09 10.93 9.26 11.23C9.43 11.53 10.02 12.49 10.9 13.27C12.03 14.28 12.98 14.59 13.28 14.74C13.58 14.89 13.75 14.86 13.93 14.66C14.11 14.46 14.7 13.77 14.9 13.47C15.1 13.17 15.3 13.22 15.58 13.32C15.86 13.42 17.33 14.15 17.63 14.3C17.93 14.45 18.13 14.52 18.2 14.64C18.27 14.77 18.27 15.38 17.85 16.06Z" />
-        </svg>
+        <Mail
+          className={`h-4 w-4 transition-transform duration-200 ${
+            status === "submitting" ? "animate-pulse" : "group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          }`}
+          aria-hidden="true"
+        />
         {status === "submitting" ? "Sending..." : "Send Feedback to Committee"}
       </button>
 
       <p className="text-[11px] leading-relaxed text-slate-500">
-        Privacy Note: Your feedback is shared strictly with the Ashiana CHS Managing Committee only. You will never be added to any WhatsApp group.
+        Privacy Note: Your feedback is shared strictly with the Ashiana CHS Managing Committee only. You will never be added to any WhatsApp group without user&apos;s consent.
       </p>
     </form>
   );

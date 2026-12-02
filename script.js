@@ -696,7 +696,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const originalSubmitText = submitLabel ? submitLabel.textContent : 'Send Feedback to Committee';
 
-        if (submitBtn) submitBtn.disabled = true;
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.classList.add('is-sending');
+        }
         if (submitLabel) submitLabel.textContent = 'Sending...';
 
         const payload = isFormSubmit
@@ -767,7 +770,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch {
             showToast('error', 'Network error while sending feedback. Please check your connection and try again.');
         } finally {
-            if (submitBtn) submitBtn.disabled = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-sending');
+            }
             if (submitLabel) submitLabel.textContent = originalSubmitText;
         }
     });
@@ -827,4 +833,54 @@ document.addEventListener('DOMContentLoaded', () => {
             minimized ? 'Expand Redevelopment Activity Tracker' : 'Minimize Redevelopment Activity Tracker'
         );
     });
+});
+
+// 13. Subtle Scroll Reveal Animations
+document.addEventListener('DOMContentLoaded', () => {
+    const prefersReducedMotion = window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+    const targets = Array.from(document.querySelectorAll(
+        '.section-header, .progress-tracker, .sgbm2-photo-card, .society-info-card, .committee-card, .timeline-panel, #feedback-form'
+    ));
+    if (!targets.length) return;
+
+    const viewportCutoff = window.innerHeight * 0.94;
+    const deferredTargets = targets.filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top > viewportCutoff;
+    });
+    if (!deferredTargets.length) return;
+
+    const revealElement = (el, staggerIndex = 0) => {
+        if (!el.classList.contains('reveal-pending')) return;
+        const delayMs = Math.min(staggerIndex, 3) * 55;
+        el.style.transitionDelay = `${delayMs}ms`;
+        requestAnimationFrame(() => {
+            el.classList.add('is-revealed');
+        });
+        window.setTimeout(() => {
+            el.classList.remove('reveal-pending', 'is-revealed');
+            el.style.transitionDelay = '';
+        }, 700 + delayMs);
+    };
+
+    deferredTargets.forEach((el) => {
+        el.classList.add('reveal-pending');
+    });
+
+    const observer = new IntersectionObserver((entries, obs) => {
+        let batchIndex = 0;
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            revealElement(entry.target, batchIndex++);
+            obs.unobserve(entry.target);
+        });
+    }, {
+        rootMargin: '0px 0px -32px 0px',
+        threshold: 0.05
+    });
+
+    deferredTargets.forEach((el) => observer.observe(el));
 });

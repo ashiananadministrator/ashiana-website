@@ -3140,6 +3140,8 @@ footer {
 }
 
 .btn-whatsapp-submit {
+    position: relative;
+    overflow: hidden;
     width: 100%;
     display: inline-flex;
     align-items: center;
@@ -3154,13 +3156,45 @@ footer {
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
     box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+}
+
+.btn-whatsapp-submit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+    transform: translateX(-110%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.btn-whatsapp-submit:hover:not(:disabled)::before {
+    transform: translateX(110%);
+}
+
+.btn-whatsapp-submit .fb-btn-icon {
+    flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-whatsapp-submit:hover:not(:disabled) {
     background-color: #15803D;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32);
+}
+
+.btn-whatsapp-submit:hover:not(:disabled) .fb-btn-icon {
+    transform: translate(2px, -1px) rotate(-6deg) scale(1.06);
+}
+
+.btn-whatsapp-submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-whatsapp-submit.is-sending .fb-btn-icon {
+    animation: fbMailSend 0.85s ease-in-out infinite;
 }
 
 .btn-whatsapp-submit:disabled {
@@ -4451,4 +4485,160 @@ nav a {
 .doc-table-row.category-redevelopment .doc-display-category {
     color: var(--primary);
     background-color: #E6F4F0;
+}
+
+/* =========================================================
+   Subtle Website & Feedback Form Animations
+   ========================================================= */
+@keyframes fbMailSend {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(4px, -2px) rotate(-8deg) scale(1.08);
+    }
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes heroFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes trackerPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(217, 119, 6, 0);
+    }
+}
+
+@keyframes progressSheen {
+    0% {
+        transform: translateX(-100%);
+    }
+    65%, 100% {
+        transform: translateX(220%);
+    }
+}
+
+@keyframes dockRise {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-box {
+    animation: toastSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-content {
+    animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.hero-card {
+    animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards;
+}
+
+.floating-tracker-dock {
+    animation: dockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+}
+
+.floating-tracker-pulse,
+.floating-step.awaiting .floating-step-dot,
+.progress-step.awaiting .step-icon {
+    animation: trackerPulse 2.4s ease-in-out infinite;
+}
+
+.progress-meter-fill {
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-meter-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    animation: progressSheen 3.6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.quick-info .hero-stat-row,
+.sgbm2-photo-card,
+.society-info-card,
+.committee-card,
+.doc-card,
+.timeline-panel {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.24s ease,
+                background-color 0.24s ease;
+}
+
+.sgbm2-photo-card:hover,
+.society-info-card:hover,
+.committee-card:hover,
+.timeline-panel:hover {
+    transform: translateY(-3px);
+}
+
+.sgbm2-photo-card img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sgbm2-photo-card:hover img {
+    transform: scale(1.03);
+}
+
+/* Scroll-triggered section & card reveals (added dynamically by script.js) */
+.reveal-pending {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+.reveal-pending.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal-pending {
+        opacity: 1;
+        transform: none;
+    }
 }
