@@ -615,7 +615,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function showToast(kind, text) {
         if (!toastEl) return;
-        toastEl.className = `alert-box ${kind === 'success' ? 'alert-success' : 'alert-error'}`;
+        const kindClass =
+            kind === 'success'
+                ? 'alert-success'
+                : kind === 'info'
+                    ? 'alert-info'
+                    : 'alert-error';
+        toastEl.className = `alert-box ${kindClass}`;
         toastEl.textContent = text;
         toastEl.style.display = 'block';
     }
@@ -666,41 +672,84 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const endpoint = (window.ASHIANA_FEEDBACK_API_URL || form.getAttribute('data-feedback-api') || '/api/feedback').trim();
+        if (websiteUrl.trim().length > 0) {
+            showToast('error', 'Unable to submit form. Please refresh and try again.');
+            return;
+        }
+
+        const customApiUrl = (window.ASHIANA_FEEDBACK_API_URL || '').trim();
+        const defaultEndpoint = 'https://formsubmit.co/ajax/committee@ashianasociety.com';
+        const endpoint = customApiUrl || form.getAttribute('data-feedback-api') || defaultEndpoint;
+        let isFormSubmit = false;
+        try {
+            const parsedHost = new URL(endpoint, window.location.origin).hostname.toLowerCase();
+            isFormSubmit = parsedHost === 'formsubmit.co' || parsedHost.endsWith('.formsubmit.co');
+        } catch {
+            isFormSubmit = false;
+        }
         const originalSubmitText = submitLabel ? submitLabel.textContent : 'Send Feedback to Committee';
 
         if (submitBtn) submitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = 'Sending...';
 
+        const payload = isFormSubmit
+            ? {
+                  name,
+                  flat: flat || 'Not provided',
+                  mobile: mobile || 'Not provided',
+                  ...(email ? { email } : {}),
+                  message,
+                  _subject: `[Ashiana CHS Feedback] ${name}${flat ? ` (${flat})` : ''}`,
+                  _template: 'table',
+                  _captcha: 'false',
+                  _honey: websiteUrl,
+              }
+            : {
+                  name,
+                  flat,
+                  mobile,
+                  email,
+                  message,
+                  consent: true,
+                  turnstileToken: resolvedCaptcha,
+                  websiteUrl,
+              };
+
         try {
             const resp = await fetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name,
-                    flat,
-                    mobile,
-                    email,
-                    message,
-                    consent: true,
-                    turnstileToken: resolvedCaptcha,
-                    websiteUrl,
-                }),
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
             });
 
             const data = await resp.json().catch(() => ({}));
-            if (!resp.ok || !data.ok) {
-                const isStaticHostUnavailable = resp.status === 404 || resp.status === 405;
+            const formSubmitSucceeded = isFormSubmit && (data.success === true || data.success === 'true');
+            const apiSucceeded = !isFormSubmit && Boolean(data.ok);
+
+            if (!resp.ok || (!formSubmitSucceeded && !apiSucceeded)) {
+                const msg = typeof data.message === 'string' ? data.message : '';
+                if (isFormSubmit && msg.toLowerCase().includes('activat')) {
+                    showToast(
+                        'info',
+                        'One-time activation needed: FormSubmit has sent an activation email to committee@ashianasociety.com. Click "Activate Form" in that email once, then submit again.'
+                    );
+                    return;
+                }
                 showToast(
                     'error',
-                    isStaticHostUnavailable
-                        ? 'Automated feedback server is not connected yet. Set window.ASHIANA_FEEDBACK_API_URL in index.html to your deployed Next.js /api/feedback URL.'
-                        : (data.error || 'Unable to send feedback right now. Please try again shortly.')
+                    data.error || msg || 'Unable to send feedback right now. Please try again shortly.'
                 );
                 return;
             }
 
-            showToast('success', data.message || 'Feedback sent to the Managing Committee.');
+            showToast(
+                'success',
+                (!isFormSubmit && data.message) ||
+                    'Thank you! Your feedback has been sent automatically to committee@ashianasociety.com.'
+            );
             form.reset();
             if (charCounterEl) charCounterEl.textContent = '0 / 1000';
             turnstileToken = '';
@@ -708,7 +757,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.turnstile.reset(turnstileWidgetEl);
             }
         } catch {
-            showToast('error', 'Unable to reach the feedback server right now. Please try again shortly.');
+            showToast('error', 'Network error while sending feedback. Please check your connection and try again.');
         } finally {
             if (submitBtn) submitBtn.disabled = false;
             if (submitLabel) submitLabel.textContent = originalSubmitText;
