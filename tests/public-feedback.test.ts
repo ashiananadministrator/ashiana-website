@@ -346,6 +346,37 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
         );
         expect(unconfigured.status).toBe(503);
         expect(unconfigured.body.code).toBe("DELIVERY_NOT_CONFIGURED");
+
+        // Email-only delivery (WhatsApp not configured yet) succeeds cleanly with email confirmation
+        const emailOnly = await processPublicFeedbackSubmission(
+          {
+            name: "Suhas Dhumal",
+            flat: "AL-6/3/16",
+            message: "Testing email-only automated delivery",
+            consent: true,
+            turnstileToken: "ashiana_turnstile_fallback_ok",
+          },
+          { ipAddress: "198.51.100.89", origin: "https://ashianasociety.com" },
+          {
+            botVerifier: async () => ({ ok: true }),
+            emailSender: async () => ({
+              ok: true,
+              provider: "resend",
+              messageId: "msg_email_only",
+            }),
+            whatsappNotifier: {
+              async send() {
+                return { ok: false, provider: "cloud", deliveredCount: 0, errorCode: "CLOUD_NOT_CONFIGURED" };
+              },
+            },
+            retryDelayMs: 1,
+          }
+        );
+        expect(emailOnly.status).toBe(200);
+        expect(emailOnly.body.ok).toBe(true);
+        expect(emailOnly.body.message).toBe(
+          "Thank you! Your feedback has been emailed to committee@ashianasociety.com."
+        );
       }
     );
   });

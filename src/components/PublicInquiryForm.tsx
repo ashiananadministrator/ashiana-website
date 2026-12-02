@@ -50,7 +50,6 @@ export function PublicInquiryForm() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedbackMsg, setFeedbackMsg] = useState("");
-  const [mailtoHref, setMailtoHref] = useState("");
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -74,26 +73,9 @@ export function PublicInquiryForm() {
     document.head.appendChild(script);
   }, [siteKey]);
 
-  function buildCommitteeMailto(): string {
-    const subject = `[Ashiana CHS Feedback] ${name.trim()}${flat.trim() ? ` (${flat.trim()})` : ""}`;
-    const body = [
-      `Name: ${name.trim()}`,
-      `Flat/Wing: ${flat.trim() || "Not provided"}`,
-      `Mobile: ${mobile.trim() || "Not provided"}`,
-      email.trim() ? `Reply Email: ${email.trim()}` : null,
-      "",
-      "Message:",
-      message.trim(),
-    ]
-      .filter((line): line is string => line !== null)
-      .join("\r\n");
-    return `mailto:committee@ashianasociety.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedbackMsg("");
-    setMailtoHref("");
 
     const resolvedToken = siteKey
       ? turnstileToken
@@ -138,9 +120,6 @@ export function PublicInquiryForm() {
       if (!res.ok || !data.ok) {
         setStatus("error");
         setFeedbackMsg(data.error ?? "Unable to submit feedback right now.");
-        if (res.status >= 500 || res.status === 404 || res.status === 405) {
-          setMailtoHref(buildCommitteeMailto());
-        }
         return;
       }
 
@@ -160,7 +139,6 @@ export function PublicInquiryForm() {
     } catch {
       setStatus("error");
       setFeedbackMsg("Network error while sending feedback.");
-      setMailtoHref(buildCommitteeMailto());
     }
   }
 
@@ -310,19 +288,7 @@ export function PublicInquiryForm() {
             ) : (
               <AlertTriangle className="h-4 w-4 shrink-0" />
             )}
-            <div className="space-y-1.5">
-              <span>{feedbackMsg}</span>
-              {mailtoHref && status === "error" && (
-                <div>
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex items-center rounded-md bg-emerald-800 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-900"
-                  >
-                    Email Committee Directly
-                  </a>
-                </div>
-              )}
-            </div>
+            <span>{feedbackMsg}</span>
           </div>
         )}
       </div>

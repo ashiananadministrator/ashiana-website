@@ -613,86 +613,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showToast(kind, text, mailtoPayload) {
+    function showToast(kind, text) {
         if (!toastEl) return;
-        const kindClass =
-            kind === 'success'
-                ? 'alert-success'
-                : kind === 'info'
-                    ? 'alert-info'
-                    : 'alert-error';
-        toastEl.className = `alert-box ${kindClass}`;
-        toastEl.textContent = '';
-
-        const msgP = document.createElement('p');
-        msgP.style.margin = '0';
-        msgP.textContent = text;
-        toastEl.appendChild(msgP);
-
-        if (mailtoPayload) {
-            const subject = `[Ashiana CHS Feedback] ${mailtoPayload.name}${mailtoPayload.flat ? ` (${mailtoPayload.flat})` : ''}`;
-            const bodyLines = [
-                `Name: ${mailtoPayload.name}`,
-                `Flat/Wing: ${mailtoPayload.flat || 'Not provided'}`,
-                `Mobile: ${mailtoPayload.mobile || 'Not provided'}`,
-                mailtoPayload.email ? `Reply Email: ${mailtoPayload.email}` : null,
-                '',
-                'Message:',
-                mailtoPayload.message,
-            ].filter((line) => line !== null);
-
-            const formattedText = bodyLines.join('\r\n');
-            const href = `mailto:committee@ashianasociety.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(formattedText)}`;
-            const actionWrap = document.createElement('div');
-            actionWrap.style.marginTop = '0.65rem';
-            actionWrap.style.display = 'flex';
-            actionWrap.style.flexWrap = 'wrap';
-            actionWrap.style.gap = '0.5rem';
-
-            const mailLink = document.createElement('a');
-            mailLink.href = href;
-            mailLink.textContent = 'Email Committee Directly';
-            mailLink.style.display = 'inline-flex';
-            mailLink.style.alignItems = 'center';
-            mailLink.style.padding = '0.45rem 0.9rem';
-            mailLink.style.borderRadius = '6px';
-            mailLink.style.backgroundColor = '#0F3D33';
-            mailLink.style.color = '#FFFFFF';
-            mailLink.style.fontWeight = '600';
-            mailLink.style.fontSize = '0.85rem';
-            mailLink.style.textDecoration = 'none';
-
-            const copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.textContent = 'Copy Message';
-            copyBtn.style.display = 'inline-flex';
-            copyBtn.style.alignItems = 'center';
-            copyBtn.style.padding = '0.45rem 0.9rem';
-            copyBtn.style.borderRadius = '6px';
-            copyBtn.style.border = '1px solid #0F3D33';
-            copyBtn.style.backgroundColor = '#FFFFFF';
-            copyBtn.style.color = '#0F3D33';
-            copyBtn.style.fontWeight = '600';
-            copyBtn.style.fontSize = '0.85rem';
-            copyBtn.style.cursor = 'pointer';
-            copyBtn.addEventListener('click', async () => {
-                const clipText = `To: committee@ashianasociety.com\nSubject: ${subject}\n\n${bodyLines.join('\n')}`;
-                try {
-                    await navigator.clipboard.writeText(clipText);
-                    copyBtn.textContent = 'Copied!';
-                } catch {
-                    copyBtn.textContent = 'Copy unavailable';
-                }
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy Message';
-                }, 2500);
-            });
-
-            actionWrap.appendChild(mailLink);
-            actionWrap.appendChild(copyBtn);
-            toastEl.appendChild(actionWrap);
-        }
-
+        toastEl.className = `alert-box ${kind === 'success' ? 'alert-success' : 'alert-error'}`;
+        toastEl.textContent = text;
         toastEl.style.display = 'block';
     }
 
@@ -743,7 +667,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const endpoint = (window.ASHIANA_FEEDBACK_API_URL || form.getAttribute('data-feedback-api') || '/api/feedback').trim();
-        const mailtoFallbackData = { name, flat, mobile, email, message };
         const originalSubmitText = submitLabel ? submitLabel.textContent : 'Send Feedback to Committee';
 
         if (submitBtn) submitBtn.disabled = true;
@@ -768,26 +691,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await resp.json().catch(() => ({}));
             if (!resp.ok || !data.ok) {
                 const isStaticHostUnavailable = resp.status === 404 || resp.status === 405;
-                if (isStaticHostUnavailable) {
-                    showToast(
-                        'info',
-                        'Your feedback message is ready! Click "Email Committee Directly" below to send it via your email app to committee@ashianasociety.com, or click "Copy Message" to paste it directly:',
-                        mailtoFallbackData
-                    );
-                } else if (resp.status === 503) {
-                    showToast(
-                        'info',
-                        data.error || 'Automated feedback relay is temporarily unavailable. Use the buttons below to send your feedback directly to committee@ashianasociety.com:',
-                        mailtoFallbackData
-                    );
-                } else {
-                    const offerFallback = resp.status >= 500;
-                    showToast(
-                        'error',
-                        data.error || 'Unable to send feedback automatically right now. You can email committee@ashianasociety.com directly below:',
-                        offerFallback ? mailtoFallbackData : undefined
-                    );
-                }
+                showToast(
+                    'error',
+                    isStaticHostUnavailable
+                        ? 'Automated feedback server is not connected yet. Set window.ASHIANA_FEEDBACK_API_URL in index.html to your deployed Next.js /api/feedback URL.'
+                        : (data.error || 'Unable to send feedback right now. Please try again shortly.')
+                );
                 return;
             }
 
@@ -799,11 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.turnstile.reset(turnstileWidgetEl);
             }
         } catch {
-            showToast(
-                'info',
-                'Could not reach the automated feedback relay. Use the button below to send your pre-filled email or copy the message for committee@ashianasociety.com:',
-                mailtoFallbackData
-            );
+            showToast('error', 'Unable to reach the feedback server right now. Please try again shortly.');
         } finally {
             if (submitBtn) submitBtn.disabled = false;
             if (submitLabel) submitLabel.textContent = originalSubmitText;

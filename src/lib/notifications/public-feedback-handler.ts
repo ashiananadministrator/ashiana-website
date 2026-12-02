@@ -281,6 +281,10 @@ export async function processPublicFeedbackSubmission(
     };
   }
 
+  const whatsappNotConfigured =
+    whatsappResult.errorCode === "CLOUD_NOT_CONFIGURED" ||
+    whatsappResult.errorCode === "BAILEYS_NOT_CONFIGURED";
+
   return {
     status: 200,
     headers: corsHeaders,
@@ -290,7 +294,9 @@ export async function processPublicFeedbackSubmission(
         emailResult.ok && whatsappResult.ok
           ? "Thank you! Your feedback has been emailed and forwarded to the Managing Committee on WhatsApp."
           : emailResult.ok
-            ? "Your feedback was emailed to the Managing Committee (WhatsApp delivery delayed)."
+            ? whatsappNotConfigured
+              ? "Thank you! Your feedback has been emailed to committee@ashianasociety.com."
+              : "Your feedback was emailed to the Managing Committee (WhatsApp delivery delayed)."
             : "Your feedback was forwarded to the Managing Committee on WhatsApp (email delivery delayed).",
       channels: {
         email: { sent: emailResult.ok, provider: emailResult.provider },
