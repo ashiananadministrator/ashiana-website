@@ -3031,7 +3031,7 @@ footer {
 
 /* Print Optimization */
 @media print {
-    header, footer, .important-notice-section, .hero, .progress-section, #portalSection, #aboutRedev, #committeeSection, #meetingHistory, #contactSection, .pmc-toolbar, .pmc-zoom-hint, .scroll-top {
+    header, footer, .important-notice-section, .hero, .progress-section, .floating-tracker-dock, #portalSection, #aboutRedev, #committeeSection, #meetingHistory, #contactSection, .pmc-toolbar, .pmc-zoom-hint, .scroll-top {
         display: none !important;
     }
     .pmc-evaluation-section {
@@ -3385,10 +3385,10 @@ nav a {
     display: none;
 }
 
-/* Hero Redesign — Serene, Institutional, High-Readability */
+/* Hero Redesign — Serene, Institutional, High-Readability with Compact Quick Info Column */
 .hero {
     background: linear-gradient(155deg, #0B2E26 0%, #0F3D33 55%, #165145 100%);
-    padding: 4.5rem 2rem;
+    padding: 3.75rem 2rem;
 }
 
 .hero-overlay {
@@ -3396,14 +3396,77 @@ nav a {
 }
 
 .hero-container {
-    grid-template-columns: 1fr;
-    max-width: 960px;
+    grid-template-columns: 1.2fr 0.8fr;
+    max-width: var(--max-width);
     text-align: left;
-    gap: 2rem;
+    gap: 2.75rem;
+    align-items: center;
 }
 
 .hero-content {
-    max-width: 840px;
+    max-width: 680px;
+}
+
+.hero-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 3px solid var(--accent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 14px;
+    padding: 1.2rem 1.35rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    animation: none;
+}
+
+.hero-card h3 {
+    font-size: 1.15rem;
+    color: #FFFFFF;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 2px solid var(--accent);
+}
+
+.hero-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.42rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.hero-stat-label {
+    color: #D2E3DC;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.hero-stat-val {
+    color: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: right;
+}
+
+.hero-stat-highlight {
+    color: #86EFAC;
+}
+
+.hero-stat-updated {
+    color: #F3DFB4;
+}
+
+@media (max-width: 1024px) {
+    .hero-container {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .hero-image-container {
+        max-width: 480px;
+        margin: 0;
+    }
 }
 
 .hero-tag {
@@ -3556,16 +3619,175 @@ nav a {
     }
 }
 
-/* Redevelopment Activity Tracker Refinements */
+/* Redevelopment Activity Tracker Executive Redesign */
 .progress-section {
-    background-color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%);
     border-bottom: 1px solid var(--border-color);
     padding: 4.5rem 2rem;
 }
 
-.progress-line-fill {
-    background-color: #15803D;
-    width: 22%; /* Connects Step 1 -> Step 2 (Completed milestones) */
+.progress-section .container {
+    position: relative;
+    z-index: 2;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.progress-watermark-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 5.5vw, 4.4rem);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--primary);
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+    text-align: center;
+    transform: rotate(-7deg);
+    z-index: 1;
+}
+
+.progress-summary-card {
+    max-width: var(--max-width);
+    margin: 0 auto 2rem;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.1rem 1.35rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.progress-summary-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 0.34rem 0.85rem;
+    border-radius: 999px;
+}
+
+.progress-pill-done {
+    background-color: var(--status-green-bg);
+    color: var(--status-green-fg);
+    border: 1px solid #BBF7D0;
+}
+
+.progress-pill-next {
+    background-color: var(--status-amber-bg);
+    color: var(--status-amber-fg);
+    border: 1px solid #FDE68A;
+}
+
+.progress-meter-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background-color: #E7E5E4;
+    overflow: hidden;
+}
+
+.progress-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #15803D 0%, #22C55E 65%, #B68D40 100%);
+    transition: width 0.5s ease;
+}
+
+.progress-timeline-container {
+    margin-top: 0;
+    padding: 0;
+}
+
+.progress-steps {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.9rem;
+    align-items: stretch;
+}
+
+.progress-step {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 1.05rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.progress-step:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.progress-step.completed {
+    border-color: #BBF7D0;
+    border-top: 3px solid #15803D;
+    background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 100%);
+}
+
+.progress-step.awaiting,
+.progress-step.active {
+    border-color: #E6CFA0;
+    border-top: 3px solid var(--accent);
+    background: linear-gradient(180deg, #FEF9EC 0%, #FFFFFF 100%);
+}
+
+.step-card-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.step-phase-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+}
+
+.progress-step .step-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+    border-width: 2px;
+}
+
+.progress-step .step-content {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.progress-step .step-content h4 {
+    font-size: 0.96rem;
+    margin-bottom: 0.25rem;
+    color: var(--primary);
 }
 
 .progress-step.completed .step-icon {
@@ -3595,8 +3817,317 @@ nav a {
 }
 
 .progress-step p {
-    font-size: 0.88rem;
+    font-size: 0.83rem;
     color: var(--text-muted);
+    line-height: 1.45;
+}
+
+@media (max-width: 1120px) {
+    .progress-steps {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .progress-steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+        padding-left: 0;
+    }
+
+    .progress-steps::before {
+        display: none;
+    }
+
+    .progress-step {
+        flex-direction: column;
+        gap: 0.55rem;
+        padding: 1rem;
+    }
+
+    .progress-step .step-icon {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* Fixed Watermarked Floating Redevelopment Activity Tracker */
+.floating-tracker-dock {
+    position: fixed;
+    bottom: 0.85rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(880px, calc(100vw - 11rem));
+    z-index: 95;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 61, 51, 0.18);
+    border-top: 2.5px solid rgba(182, 141, 64, 0.75);
+    border-radius: 14px;
+    padding: 0.55rem 0.9rem 0.6rem;
+    box-shadow: 0 10px 28px rgba(15, 61, 51, 0.14);
+    opacity: 0.82;
+    transition: opacity 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    overflow: hidden;
+}
+
+.floating-tracker-dock:hover,
+.floating-tracker-dock:focus-within {
+    opacity: 0.98;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 14px 34px rgba(15, 61, 51, 0.2);
+}
+
+.floating-tracker-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--primary);
+    opacity: 0.055;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.floating-tracker-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+}
+
+.floating-tracker-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.floating-tracker-pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #16A34A;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    flex-shrink: 0;
+}
+
+.floating-tracker-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.floating-tracker-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--status-green-fg);
+    background-color: rgba(220, 252, 231, 0.9);
+    border: 1px solid #BBF7D0;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.floating-tracker-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+}
+
+.floating-tracker-details-link {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(15, 61, 51, 0.06);
+}
+
+.floating-tracker-details-link:hover {
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+.floating-tracker-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(15, 61, 51, 0.18);
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 0.72rem;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.floating-tracker-toggle:hover {
+    background: var(--primary);
+    color: #FFFFFF;
+}
+
+.floating-tracker-rail {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.4rem;
+}
+
+.floating-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(255, 255, 255, 0.65);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    min-width: 0;
+    transition: var(--transition);
+}
+
+.floating-step:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.floating-step.completed {
+    background: rgba(240, 253, 244, 0.85);
+    border-color: rgba(21, 128, 61, 0.35);
+    color: #166534;
+}
+
+.floating-step.awaiting {
+    background: rgba(254, 249, 236, 0.92);
+    border-color: rgba(182, 141, 64, 0.65);
+    color: #92400E;
+    font-weight: 700;
+}
+
+.floating-step-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.64rem;
+    font-weight: 800;
+    flex-shrink: 0;
+    background: #E2E8F0;
+    color: #475569;
+}
+
+.floating-step.completed .floating-step-dot {
+    background: #15803D;
+    color: #FFFFFF;
+}
+
+.floating-step.awaiting .floating-step-dot {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+.floating-step-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.floating-tracker-dock.is-minimized {
+    width: auto;
+    max-width: calc(100vw - 6.5rem);
+    padding: 0.42rem 0.75rem;
+}
+
+.floating-tracker-dock.is-minimized .floating-tracker-top {
+    margin-bottom: 0;
+}
+
+.floating-tracker-dock.is-minimized .floating-tracker-rail {
+    display: none;
+}
+
+.floating-tracker-dock.is-minimized .floating-tracker-toggle i {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 768px) {
+    .floating-tracker-dock {
+        left: 0.55rem;
+        right: 0.55rem;
+        bottom: 0.55rem;
+        width: auto;
+        max-width: none;
+        transform: none;
+        padding: 0.45rem 0.65rem 0.5rem;
+    }
+
+    .floating-tracker-dock.is-minimized {
+        left: 0.55rem;
+        right: auto;
+        width: auto;
+    }
+
+    .floating-tracker-title {
+        font-size: 0.72rem;
+    }
+
+    .floating-tracker-details-link {
+        display: none;
+    }
+
+    .floating-tracker-rail {
+        gap: 0.25rem;
+    }
+
+    .floating-step {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.24rem 0.18rem;
+        text-align: center;
+    }
+
+    .floating-step-label {
+        font-size: 0.61rem;
+        max-width: 100%;
+    }
+
+    .scroll-top {
+        bottom: 5.75rem;
+        right: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .floating-step-label {
+        font-size: 0.56rem;
+        letter-spacing: -0.02em;
+    }
 }
 
 /* Prominent 2nd SGBM Section */
@@ -3883,6 +4414,7 @@ nav a {
     background-color: var(--primary);
     color: #DCE7E2;
     border-top: 3px solid var(--accent);
+    padding-bottom: 6.25rem;
 }
 
 .premium-footer .footer-title {

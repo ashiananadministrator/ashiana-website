@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261202b">
+    <link rel="stylesheet" href="style.css?v=20261202c">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -136,54 +136,45 @@
                     </a>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- Quick Project Information Section -->
-    <section class="quick-info-section" id="quickInfoSection">
-        <div class="quick-info-container">
-            <div class="quick-info-header">
-                <div>
-                    <h2 data-i18n="stats_title">Quick Project Info</h2>
-                    <p data-i18n="stats_subtitle">Official governance and redevelopment milestones for Ashiana Co-Operative Housing Society Ltd.</p>
-                </div>
-            </div>
-            <div class="quick-info-grid" id="quickStatsCard">
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_authority">Authority</span>
-                    <span class="hero-stat-val" data-i18n="val_nmmc_cidco">NMMC / CIDCO</span>
-                </div>
-                <div class="quick-info-card highlight-card">
-                    <span class="hero-stat-label" data-i18n="stat_pmc_status">PMC Status</span>
-                    <span class="hero-stat-val" data-i18n="val_pmc_status_val">TriArch D.S</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_last_updated">Website Last Updated</span>
-                    <span class="hero-stat-val" data-i18n="stat_last_updated_val">02 Dec 2026</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_sgbm_count">Total SGBM</span>
-                    <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">2</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_last_sgbm">Last SGBM</span>
-                    <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">22 Nov 2026</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_next_sgbm">Next SGBM</span>
-                    <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">To Be Updated</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_agm_count">Total AGM</span>
-                    <span class="hero-stat-val" data-i18n="stat_agm_count_val">2</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_last_agm">Last AGM</span>
-                    <span class="hero-stat-val" data-i18n="stat_last_agm_val">14 Jun 2026</span>
-                </div>
-                <div class="quick-info-card">
-                    <span class="hero-stat-label" data-i18n="stat_next_agm">Next AGM</span>
-                    <span class="hero-stat-val" data-i18n="stat_next_agm_val">To Be Updated</span>
+            <div class="hero-image-container">
+                <div class="hero-card" id="quickStatsCard">
+                    <h3 data-i18n="stats_title">Quick Project Info</h3>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_authority">Authority</span>
+                        <span class="hero-stat-val" data-i18n="val_nmmc_cidco">NMMC / CIDCO</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_pmc_status">PMC Status</span>
+                        <span class="hero-stat-val hero-stat-highlight" data-i18n="val_pmc_status_val">TriArch D.S</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_sgbm_count">Total SGBM</span>
+                        <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">2</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_agm_count">Total AGM</span>
+                        <span class="hero-stat-val" data-i18n="stat_agm_count_val">2</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_last_sgbm">Last SGBM</span>
+                        <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">22 Nov 2026</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_next_sgbm">Next SGBM</span>
+                        <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">To Be Updated</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_last_agm">Last AGM</span>
+                        <span class="hero-stat-val" data-i18n="stat_last_agm_val">14 Jun 2026</span>
+                    </div>
+                    <div class="hero-stat-row">
+                        <span class="hero-stat-label" data-i18n="stat_next_agm">Next AGM</span>
+                        <span class="hero-stat-val" data-i18n="stat_next_agm_val">To Be Updated</span>
+                    </div>
+                    <div class="hero-stat-row" style="border: none;">
+                        <span class="hero-stat-label" data-i18n="stat_last_updated">Website Last Updated</span>
+                        <span class="hero-stat-val hero-stat-updated" data-i18n="stat_last_updated_val">02 Dec 2026</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -191,20 +182,30 @@
 
     <!-- Redevelopment Progress Tracker Section -->
     <section id="redevelopmentProgress" class="progress-section">
+        <div class="progress-watermark-bg" aria-hidden="true">ASHIANA CHS &bull; SECTION 79A REDEVELOPMENT</div>
         <div class="container">
             <div class="section-header">
                 <h2 data-i18n="progress_title">Redevelopment Activity Tracker</h2>
                 <p data-i18n="progress_desc">Track the real-time milestones of the Ashiana CHS redevelopment process, aligned with Section 79A of the MCS Act.</p>
             </div>
-            <div class="progress-timeline-container">
-                <div class="progress-line">
-                    <div class="progress-line-fill"></div>
+            <div class="progress-summary-card">
+                <div class="progress-summary-meta">
+                    <span class="progress-pill progress-pill-done"><i class="fas fa-check-circle"></i> <span data-i18n="tracker_progress_pill">2 of 6 Phases Completed (33%)</span></span>
+                    <span class="progress-pill progress-pill-next"><i class="fas fa-hourglass-half"></i> <span data-i18n="tracker_next_pill">Current Focus: Feasibility Report</span></span>
                 </div>
+                <div class="progress-meter-track" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" aria-label="Redevelopment progress">
+                    <div class="progress-meter-fill" style="width: 33.3%;"></div>
+                </div>
+            </div>
+            <div class="progress-timeline-container">
                 <div class="progress-steps">
                     <!-- Step 1 -->
                     <div class="progress-step completed">
-                        <div class="step-icon">
-                            <i class="fas fa-check"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">01</span>
+                            <div class="step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_completed">Completed</span>
@@ -214,8 +215,11 @@
                     </div>
                     <!-- Step 2 -->
                     <div class="progress-step completed">
-                        <div class="step-icon">
-                            <i class="fas fa-check"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">02</span>
+                            <div class="step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_completed">Completed</span>
@@ -225,8 +229,11 @@
                     </div>
                     <!-- Step 3 -->
                     <div class="progress-step awaiting">
-                        <div class="step-icon">
-                            <i class="fas fa-hourglass-half"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">03</span>
+                            <div class="step-icon">
+                                <i class="fas fa-hourglass-half"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_awaiting">Awaiting Soon</span>
@@ -236,8 +243,11 @@
                     </div>
                     <!-- Step 4 -->
                     <div class="progress-step pending">
-                        <div class="step-icon">
-                            <i class="fas fa-handshake"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">04</span>
+                            <div class="step-icon">
+                                <i class="fas fa-handshake"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_pending">Upcoming</span>
@@ -247,8 +257,11 @@
                     </div>
                     <!-- Step 5 -->
                     <div class="progress-step pending">
-                        <div class="step-icon">
-                            <i class="fas fa-file-signature"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">05</span>
+                            <div class="step-icon">
+                                <i class="fas fa-file-signature"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_pending">Upcoming</span>
@@ -258,8 +271,11 @@
                     </div>
                     <!-- Step 6 -->
                     <div class="progress-step pending">
-                        <div class="step-icon">
-                            <i class="fas fa-building"></i>
+                        <div class="step-card-head">
+                            <span class="step-phase-num">06</span>
+                            <div class="step-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_pending">Upcoming</span>
@@ -1549,6 +1565,50 @@
         </div>
     </footer>
 
+    <!-- Fixed Watermarked Redevelopment Activity Tracker -->
+    <aside id="floatingRedevTracker" class="floating-tracker-dock" aria-label="Redevelopment Activity Tracker">
+        <div class="floating-tracker-watermark" aria-hidden="true">ASHIANA CHS &bull; SEC 79A</div>
+        <div class="floating-tracker-top">
+            <a href="#redevelopmentProgress" class="floating-tracker-brand" title="Jump to full Redevelopment Activity Tracker">
+                <span class="floating-tracker-pulse" aria-hidden="true"></span>
+                <span class="floating-tracker-title" data-i18n="progress_title">Redevelopment Activity Tracker</span>
+                <span class="floating-tracker-badge" data-i18n="tracker_compact_badge">2/6 &bull; 33%</span>
+            </a>
+            <div class="floating-tracker-actions">
+                <a href="#redevelopmentProgress" class="floating-tracker-details-link" data-i18n="tracker_full_view">Details</a>
+                <button type="button" id="floatingTrackerToggle" class="floating-tracker-toggle" aria-expanded="true" aria-label="Minimize Redevelopment Activity Tracker" title="Minimize / Expand Tracker">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+        <div class="floating-tracker-rail" role="list">
+            <a href="#redevelopmentProgress" class="floating-step completed" role="listitem" title="1. Society Initiation — Completed">
+                <span class="floating-step-dot"><i class="fas fa-check" aria-hidden="true"></i></span>
+                <span class="floating-step-label" data-i18n="tracker_short_1">Initiation</span>
+            </a>
+            <a href="#redevelopmentProgress" class="floating-step completed" role="listitem" title="2. PMC Appointment — TriArch D.S (27 Nov 2026)">
+                <span class="floating-step-dot"><i class="fas fa-check" aria-hidden="true"></i></span>
+                <span class="floating-step-label" data-i18n="tracker_short_2">PMC</span>
+            </a>
+            <a href="#redevelopmentProgress" class="floating-step awaiting" role="listitem" title="3. Feasibility Report — Awaiting Soon">
+                <span class="floating-step-dot"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                <span class="floating-step-label" data-i18n="tracker_short_3">Feasibility</span>
+            </a>
+            <a href="#redevelopmentProgress" class="floating-step pending" role="listitem" title="4. Developer Selection — Upcoming">
+                <span class="floating-step-dot">4</span>
+                <span class="floating-step-label" data-i18n="tracker_short_4">Developer</span>
+            </a>
+            <a href="#redevelopmentProgress" class="floating-step pending" role="listitem" title="5. Agreements &amp; NOCs — Upcoming">
+                <span class="floating-step-dot">5</span>
+                <span class="floating-step-label" data-i18n="tracker_short_5">NOCs</span>
+            </a>
+            <a href="#redevelopmentProgress" class="floating-step pending" role="listitem" title="6. Reconstruction — Upcoming">
+                <span class="floating-step-dot">6</span>
+                <span class="floating-step-label" data-i18n="tracker_short_6">Handover</span>
+            </a>
+        </div>
+    </aside>
+
     <!-- Scroll to Top Button -->
     <button class="scroll-top" id="scrollTopBtn" aria-label="Scroll back to top">
         <i class="fas fa-chevron-up"></i>
@@ -1561,7 +1621,7 @@
     </script>
 
     <!-- Scripts -->
-    <script src="translations.js?v=20261202a"></script>
-    <script src="script.js?v=20261202c"></script>
+    <script src="translations.js?v=20261202b"></script>
+    <script src="script.js?v=20261202d"></script>
 </body>
 </html>

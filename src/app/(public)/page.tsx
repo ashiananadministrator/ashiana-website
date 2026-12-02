@@ -299,8 +299,14 @@ export default async function PublicHomePage() {
         </section>
 
         {/* Redevelopment Activity Tracker */}
-        <section id="tracker" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section id="tracker" className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center -rotate-6 select-none font-serif text-3xl sm:text-5xl font-bold tracking-[0.18em] text-emerald-950/[0.04]"
+          >
+            ASHIANA CHS &bull; SECTION 79A
+          </div>
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">Redevelopment Activity Tracker</h2>
               <p className="text-sm text-slate-600">
@@ -308,10 +314,13 @@ export default async function PublicHomePage() {
               </p>
             </div>
             <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-              PMC Appointed: TriArch DS
+              2 of 6 Phases Completed (33%) &bull; PMC: TriArch DS
             </span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="relative z-10 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-amber-500" />
+          </div>
+          <div className="relative z-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             {[
               { step: "1", title: "Society Initiation", desc: "Member Consent & SGBM Resolutions", state: "Completed" },
               { step: "2", title: "PMC Appointment", desc: "Selected & Appointed TriArch D.S (27 Nov 2026)", state: "Completed" },
@@ -575,9 +584,69 @@ export default async function PublicHomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+      <footer className="border-t border-slate-200 bg-white pt-6 pb-28 text-center text-xs text-slate-500">
         &copy; {new Date().getFullYear()} Ashiana Co-Operative Housing Society Ltd., Sector 5, Airoli, Navi Mumbai. Contact: committee@ashianasociety.com
       </footer>
+
+      {/* Fixed Watermarked Redevelopment Activity Tracker */}
+      <aside
+        aria-label="Redevelopment Activity Tracker"
+        className="fixed bottom-3 left-1/2 z-40 w-[min(860px,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-2xl border border-emerald-950/15 border-t-2 border-t-amber-500/80 bg-white/75 px-3.5 py-2.5 shadow-lg backdrop-blur-md opacity-85 transition hover:bg-white/95 hover:opacity-100"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center select-none font-serif text-lg font-bold tracking-[0.22em] text-emerald-950/[0.06]"
+        >
+          ASHIANA CHS &bull; SEC 79A
+        </div>
+        <div className="relative z-10 mb-1.5 flex items-center justify-between gap-2">
+          <a href="#tracker" className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-emerald-950">
+            <span className="h-2 w-2 rounded-full bg-emerald-600 ring-4 ring-emerald-500/20" />
+            <span>Redevelopment Activity Tracker</span>
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              2/6 &bull; 33%
+            </span>
+          </a>
+          <a href="#tracker" className="text-[11px] font-semibold text-emerald-900 underline-offset-2 hover:underline">
+            Details
+          </a>
+        </div>
+        <div className="relative z-10 grid grid-cols-6 gap-1.5">
+          {[
+            { num: "✓", label: "Initiation", state: "done" },
+            { num: "✓", label: "PMC", state: "done" },
+            { num: "3", label: "Feasibility", state: "next" },
+            { num: "4", label: "Developer", state: "todo" },
+            { num: "5", label: "NOCs", state: "todo" },
+            { num: "6", label: "Handover", state: "todo" },
+          ].map((s) => (
+            <a
+              key={s.label}
+              href="#tracker"
+              className={`flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1 text-[11px] font-semibold ${
+                s.state === "done"
+                  ? "border-emerald-300/70 bg-emerald-50/85 text-emerald-800"
+                  : s.state === "next"
+                    ? "border-amber-400/80 bg-amber-50/90 text-amber-900 font-bold"
+                    : "border-slate-300/60 bg-white/70 text-slate-600"
+              }`}
+            >
+              <span
+                className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                  s.state === "done"
+                    ? "bg-emerald-700 text-white"
+                    : s.state === "next"
+                      ? "bg-amber-600 text-white"
+                      : "bg-slate-200 text-slate-700"
+                }`}
+              >
+                {s.num}
+              </span>
+              <span className="hidden truncate sm:inline">{s.label}</span>
+            </a>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }

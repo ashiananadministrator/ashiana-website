@@ -850,3 +850,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// 12. Fixed Watermarked Redevelopment Activity Tracker Toggle
+document.addEventListener('DOMContentLoaded', () => {
+    const dock = document.getElementById('floatingRedevTracker');
+    const toggleBtn = document.getElementById('floatingTrackerToggle');
+    if (!dock || !toggleBtn) return;
+
+    toggleBtn.addEventListener('click', () => {
+        const minimized = dock.classList.toggle('is-minimized');
+        toggleBtn.setAttribute('aria-expanded', minimized ? 'false' : 'true');
+        toggleBtn.setAttribute(
+            'aria-label',
+            minimized ? 'Expand Redevelopment Activity Tracker' : 'Minimize Redevelopment Activity Tracker'
+        );
+    });
+});
