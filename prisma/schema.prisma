@@ -1,0 +1,539 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  RESIDENT
+  GATE_GUARD
+  TREASURER
+  SECRETARY
+  CHAIRMAN
+  ADMIN
+}
+
+enum ResidentStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum MfaMethod {
+  NONE
+  EMAIL_OTP
+  TOTP
+  WEBAUTHN
+}
+
+enum NoticeClassification {
+  PUBLIC_CIRCULAR
+  RESIDENT_ONLY
+  COMMITTEE_ONLY
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+  OVERDUE
+  WAIVED
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AmenityType {
+  CLUBHOUSE
+  GUEST_PARKING
+  COMMUNITY_HALL
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum GatePassType {
+  VISITOR
+  DOMESTIC_HELP
+  DELIVERY
+  CONTRACTOR
+}
+
+enum GatePassStatus {
+  ACTIVE
+  USED
+  REVOKED
+  EXPIRED
+}
+
+enum FeedbackCategory {
+  MAINTENANCE
+  SECURITY
+  CLEANLINESS
+  WATER_SUPPLY
+  REDEVELOPMENT
+  GENERAL
+}
+
+enum FeedbackSource {
+  WEB
+  WHATSAPP
+}
+
+enum WhatsappSyncStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PrivateFileResource {
+  NOTICE
+  BYLAW
+  TICKET
+  FEEDBACK
+  RECEIPT
+}
+
+enum EmergencyType {
+  FIRE
+  MEDICAL
+  SECURITY
+  LIFT_TRAP
+}
+
+enum AlertStatus {
+  ACTIVE
+  RESOLVED
+}
+
+enum InquiryType {
+  GENERAL
+  VISITOR_PRE_REG
+  REDEVELOPMENT
+}
+
+model Flat {
+  id           String   @id @db.Uuid
+  buildingNo   String   @map("building_no")
+  wing         String
+  flatNumber   String   @map("flat_number")
+  floor        Int
+  areaSqFt     Int      @map("area_sq_ft")
+  ownerName    String   @map("owner_name")
+  isOccupied   Boolean  @default(true) @map("is_occupied")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  users            User[]
+  bills            MaintenanceBill[]
+  helpdeskTickets  HelpdeskTicket[]
+  amenityBookings  AmenityBooking[]
+  gatePasses       GatePass[]
+  feedbackTickets  FeedbackTicket[]
+  privateFiles     PrivateFile[]
+
+  @@unique([buildingNo, flatNumber])
+  @@index([flatNumber])
+  @@map("flats")
+}
+
+model User {
+  id                  String         @id @db.Uuid
+  email               String         @unique
+  phoneNumber         String         @unique @map("phone_number") // E.164: +91XXXXXXXXXX
+  fullName            String         @map("full_name")
+  role                UserRole       @default(RESIDENT)
+  status              ResidentStatus @default(ACTIVE)
+  flatId              String?        @map("flat_id") @db.Uuid
+  passwordHash        String         @map("password_hash")
+  mfaEnabled          Boolean        @default(false) @map("mfa_enabled")
+  mfaMethod           MfaMethod      @default(EMAIL_OTP) @map("mfa_method")
+  totpSecretEnc       String?        @map("totp_secret_enc")
+  failedLoginAttempts Int            @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime?      @map("locked_until")
+  lastLoginAt         DateTime?      @map("last_login_at")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
+
+  flat                 Flat?                @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  webAuthnCredentials  WebAuthnCredential[]
+  otpChallenges        OtpChallenge[]
+  refreshTokens        RefreshToken[]
+  publishedNotices     Notice[]             @relation("NoticeAuthor")
+  createdTickets       HelpdeskTicket[]     @relation("TicketCreator")
+  assignedTickets      HelpdeskTicket[]     @relation("TicketAssignee")
+  amenityBookings      AmenityBooking[]
+  issuedGatePasses     GatePass[]           @relation("PassIssuer")
+  verifiedGatePasses   GatePass[]           @relation("PassVerifier")
+  walkInLogs           WalkInVisitorLog[]   @relation("GuardWalkInLogger")
+  triggeredAlerts      EmergencyAlert[]     @relation("AlertTriggerer")
+  acknowledgedAlerts   EmergencyAlert[]     @relation("AlertAcknowledger")
+  authoredFeedback     FeedbackTicket[]     @relation("FeedbackAuthor")
+  resolvedFeedback     FeedbackTicket[]     @relation("FeedbackResolver")
+  feedbackComments     FeedbackComment[]
+  uploadedFiles        PrivateFile[]
+
+  @@index([flatId])
+  @@index([role])
+  @@map("users")
+}
+
+model WebAuthnCredential {
+  id           String   @id @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  credentialId String   @unique @map("credential_id")
+  publicKey    Bytes    @map("public_key")
+  counter      BigInt   @default(0)
+  transports   String[] @default([])
+  deviceName   String   @map("device_name")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("webauthn_credentials")
+}
+
+model OtpChallenge {
+  id         String    @id @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  purpose    String // LOGIN | MFA
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("otp_challenges")
+}
+
+model RefreshToken {
+  id                String    @id @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  familyId          String    @map("family_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  replacedByTokenId String?   @map("replaced_by_token_id") @db.Uuid
+  ipAddress         String    @map("ip_address")
+  userAgent         String    @map("user_agent")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PrivateFile {
+  id           String              @id @db.Uuid
+  ownerUserId  String              @map("owner_user_id") @db.Uuid
+  flatId       String?             @map("flat_id") @db.Uuid
+  storageKey   String              @unique @map("storage_key")
+  originalName String              @map("original_name")
+  mimeType     String              @map("mime_type")
+  sizeBytes    Int                 @map("size_bytes")
+  sha256Hex    String              @map("sha256_hex")
+  resourceType PrivateFileResource @map("resource_type")
+  createdAt    DateTime            @default(now()) @map("created_at")
+
+  owner           User              @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+  flat            Flat?             @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  notices         Notice[]
+  receipts        MaintenanceBill[]
+  tickets         HelpdeskTicket[]
+  feedbackTickets FeedbackTicket[]
+
+  @@index([flatId])
+  @@index([ownerUserId])
+  @@map("private_files")
+}
+
+model Notice {
+  id               String               @id @db.Uuid
+  title            String
+  slug             String               @unique
+  summary          String
+  contentSanitized String               @map("content_sanitized")
+  category         String
+  classification   NoticeClassification @default(RESIDENT_ONLY)
+  publishedById    String               @map("published_by_id") @db.Uuid
+  attachmentFileId String?              @map("attachment_file_id") @db.Uuid
+  isPinned         Boolean              @default(false) @map("is_pinned")
+  publishedAt      DateTime             @default(now()) @map("published_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  publishedBy    User         @relation("NoticeAuthor", fields: [publishedById], references: [id], onDelete: Restrict)
+  attachmentFile PrivateFile? @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+
+  @@index([classification, publishedAt])
+  @@map("notices")
+}
+
+model MaintenanceBill {
+  id            String     @id @db.Uuid
+  billNumber    String     @unique @map("bill_number")
+  flatId        String     @map("flat_id") @db.Uuid
+  billingMonth  String     @map("billing_month") // YYYY-MM
+  baseCharge    Int        @map("base_charge") // Stored in paise/INR integer
+  sinkingFund   Int        @map("sinking_fund")
+  waterCharge   Int        @map("water_charge")
+  parkingCharge Int        @map("parking_charge")
+  penalty       Int        @default(0)
+  totalAmount   Int        @map("total_amount")
+  status        BillStatus @default(PENDING)
+  dueDate       DateTime   @map("due_date")
+  paidAt        DateTime?  @map("paid_at")
+  paymentRef    String?    @map("payment_ref")
+  receiptFileId String?    @map("receipt_file_id") @db.Uuid
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  flat        Flat         @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  receiptFile PrivateFile? @relation(fields: [receiptFileId], references: [id], onDelete: SetNull)
+
+  @@unique([flatId, billingMonth])
+  @@index([flatId, status])
+  @@map("maintenance_bills")
+}
+
+model HelpdeskTicket {
+  id                      String         @id @db.Uuid
+  ticketCode              String         @unique @map("ticket_code")
+  flatId                  String         @map("flat_id") @db.Uuid
+  createdById             String         @map("created_by_id") @db.Uuid
+  title                   String
+  category                String
+  priority                TicketPriority @default(MEDIUM)
+  descriptionSanitized    String         @map("description_sanitized")
+  status                  TicketStatus   @default(OPEN)
+  resolutionNoteSanitized String?        @map("resolution_note_sanitized")
+  attachmentFileId        String?        @map("attachment_file_id") @db.Uuid
+  assignedToId            String?        @map("assigned_to_id") @db.Uuid
+  createdAt               DateTime       @default(now()) @map("created_at")
+  updatedAt               DateTime       @updatedAt @map("updated_at")
+
+  flat           Flat         @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  createdBy      User         @relation("TicketCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedTo     User?        @relation("TicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  attachmentFile PrivateFile? @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+
+  @@index([flatId, status])
+  @@map("helpdesk_tickets")
+}
+
+model AmenityBooking {
+  id               String        @id @db.Uuid
+  amenity          AmenityType
+  flatId           String        @map("flat_id") @db.Uuid
+  bookedById       String        @map("booked_by_id") @db.Uuid
+  startTime        DateTime      @map("start_time")
+  endTime          DateTime      @map("end_time")
+  purposeSanitized String        @map("purpose_sanitized")
+  guestCount       Int           @default(1) @map("guest_count")
+  status           BookingStatus @default(CONFIRMED)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  flat     Flat @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  bookedBy User @relation(fields: [bookedById], references: [id], onDelete: Restrict)
+
+  @@index([amenity, startTime, endTime])
+  @@index([flatId, startTime])
+  @@map("amenity_bookings")
+}
+
+model GatePass {
+  id                 String         @id @db.Uuid
+  passCode           String         @unique @map("pass_code")
+  flatId             String         @map("flat_id") @db.Uuid
+  issuedById         String         @map("issued_by_id") @db.Uuid
+  visitorName        String         @map("visitor_name")
+  visitorPhoneMasked String         @map("visitor_phone_masked")
+  passType           GatePassType   @default(VISITOR) @map("pass_type")
+  vehicleNo          String?        @map("vehicle_no")
+  hmacSignature      String         @map("hmac_signature")
+  validFrom          DateTime       @map("valid_from")
+  validUntil         DateTime       @map("valid_until")
+  maxEntries         Int            @default(1) @map("max_entries")
+  entryCount         Int            @default(0) @map("entry_count")
+  status             GatePassStatus @default(ACTIVE)
+  verifiedByGuardId  String?        @map("verified_by_guard_id") @db.Uuid
+  verifiedAt         DateTime?      @map("verified_at")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  flat            Flat  @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  issuedBy        User  @relation("PassIssuer", fields: [issuedById], references: [id], onDelete: Restrict)
+  verifiedByGuard User? @relation("PassVerifier", fields: [verifiedByGuardId], references: [id], onDelete: SetNull)
+
+  @@index([flatId, status])
+  @@index([passCode])
+  @@map("gate_passes")
+}
+
+model WalkInVisitorLog {
+  id               String    @id @db.Uuid
+  visitorName      String    @map("visitor_name")
+  purpose          String
+  targetBuilding   String    @map("target_building")
+  targetFlatNumber String    @map("target_flat_number")
+  vehicleNo        String?   @map("vehicle_no")
+  loggedByGuardId  String    @map("logged_by_guard_id") @db.Uuid
+  enteredAt        DateTime  @default(now()) @map("entered_at")
+  exitedAt         DateTime? @map("exited_at")
+
+  loggedByGuard User @relation("GuardWalkInLogger", fields: [loggedByGuardId], references: [id], onDelete: Restrict)
+
+  @@index([enteredAt])
+  @@map("walk_in_visitor_logs")
+}
+
+model EmergencyAlert {
+  id                   String        @id @db.Uuid
+  alertType            EmergencyType @map("alert_type")
+  location             String
+  descriptionSanitized String        @map("description_sanitized")
+  triggeredById        String        @map("triggered_by_id") @db.Uuid
+  acknowledgedById     String?       @map("acknowledged_by_id") @db.Uuid
+  status               AlertStatus   @default(ACTIVE)
+  createdAt            DateTime      @default(now()) @map("created_at")
+  resolvedAt           DateTime?     @map("resolved_at")
+
+  triggeredBy    User  @relation("AlertTriggerer", fields: [triggeredById], references: [id], onDelete: Restrict)
+  acknowledgedBy User? @relation("AlertAcknowledger", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("emergency_alerts")
+}
+
+model PublicInquiry {
+  id               String      @id @db.Uuid
+  name             String
+  email            String
+  phoneMasked      String      @map("phone_masked")
+  inquiryType      InquiryType @default(GENERAL) @map("inquiry_type")
+  targetFlatNumber String?     @map("target_flat_number")
+  messageSanitized String      @map("message_sanitized")
+  ipHash           String      @map("ip_hash")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("public_inquiries")
+}
+
+// ==============================================================================
+// Bi-Directional WhatsApp Feedback & Grievance Sync Models
+// ==============================================================================
+
+model FeedbackTicket {
+  id                   String             @id @db.Uuid
+  ticketCode           String             @unique @map("ticket_code") // e.g., ASH-2026-0412
+  flatId               String             @map("flat_id") @db.Uuid
+  authorId             String             @map("author_id") @db.Uuid
+  source               FeedbackSource     @default(WEB)
+  whatsappMessageId    String?            @unique @map("whatsapp_message_id")
+  category             FeedbackCategory   @default(GENERAL)
+  urgency              TicketPriority     @default(MEDIUM)
+  description          String // Sanitized via DOMPurify on input and render
+  attachmentFileId     String?            @map("attachment_file_id") @db.Uuid
+  status               TicketStatus       @default(OPEN)
+  whatsappSyncStatus   WhatsappSyncStatus @default(PENDING) @map("whatsapp_sync_status")
+  whatsappSyncError    String?            @map("whatsapp_sync_error")
+  whatsappSyncAttempts Int                @default(0) @map("whatsapp_sync_attempts")
+  isPublicToSociety    Boolean            @default(false) @map("is_public_to_society")
+  resolvedById         String?            @map("resolved_by_id") @db.Uuid
+  resolvedAt           DateTime?          @map("resolved_at")
+  createdAt            DateTime           @default(now()) @map("created_at")
+  updatedAt            DateTime           @updatedAt @map("updated_at")
+
+  flat           Flat                  @relation(fields: [flatId], references: [id], onDelete: Restrict)
+  author         User                  @relation("FeedbackAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  resolvedBy     User?                 @relation("FeedbackResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  attachmentFile PrivateFile?          @relation(fields: [attachmentFileId], references: [id], onDelete: SetNull)
+  comments       FeedbackComment[]
+  outboundJobs   WhatsappOutboundJob[]
+
+  @@index([flatId, status])
+  @@index([isPublicToSociety, status])
+  @@index([whatsappSyncStatus])
+  @@map("feedback_tickets")
+}
+
+model FeedbackComment {
+  id                String         @id @db.Uuid
+  ticketId          String         @map("ticket_id") @db.Uuid
+  authorId          String         @map("author_id") @db.Uuid
+  source            FeedbackSource @default(WEB)
+  whatsappMessageId String?        @unique @map("whatsapp_message_id")
+  body              String // Sanitized via DOMPurify
+  isCommitteeNote   Boolean        @default(false) @map("is_committee_note")
+  createdAt         DateTime       @default(now()) @map("created_at")
+
+  ticket FeedbackTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User           @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt])
+  @@map("feedback_comments")
+}
+
+model WhatsappOutboundJob {
+  id          String             @id @db.Uuid
+  ticketId    String             @map("ticket_id") @db.Uuid
+  payloadJson Json               @map("payload_json")
+  status      WhatsappSyncStatus @default(PENDING)
+  attempts    Int                @default(0)
+  maxAttempts Int                @default(5) @map("max_attempts")
+  nextRetryAt DateTime           @default(now()) @map("next_retry_at")
+  lastError   String?            @map("last_error")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+
+  ticket FeedbackTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextRetryAt])
+  @@map("whatsapp_outbound_jobs")
+}
+
+// ==============================================================================
+// Immutable Tamper-Evident Audit Log (Append-Only via PostgreSQL Trigger + RLS)
+// ==============================================================================
+
+model AuditLog {
+  id             String   @id @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  role           String
+  action         String
+  targetResource String   @map("target_resource")
+  ipAddress      String   @map("ip_address")
+  userAgent      String   @map("user_agent")
+  metadata       Json     @default("{}")
+  prevHash       String   @map("prev_hash")
+  entryHash      String   @map("entry_hash")
+  timestamp      DateTime @default(now())
+
+  @@index([actorId, timestamp])
+  @@index([action, timestamp])
+  @@map("audit_logs")
+}

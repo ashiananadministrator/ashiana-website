@@ -97,8 +97,8 @@ For queries related to the website, please contact:
 ### 1. Environment Variables
 Copy `.env.example` to `.env.local` (or set them in Vercel / Node hosting):
 - **Email (`committee@ashianasociety.com`):** Set `RESEND_API_KEY` (or `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`).
-- **Bot Protection:** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (or `HCAPTCHA_SECRET_KEY`).
-- **WhatsApp Provider (`WHATSAPP_PROVIDER`):** `"cloud"` (default, official) or `"baileys"` (standalone relay).
+- **Bot Protection:** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (or `HCAPTCHA_SECRET_KEY`). When unconfigured, the checkbox fallback works with honeypot + IP rate-limiting.
+- **WhatsApp Provider (`FEEDBACK_WHATSAPP_PROVIDER`):** `"cloud"` (default, official Meta Cloud API) or `"baileys"` (standalone relay).
 
 ### 2. Option A (`WHATSAPP_PROVIDER="cloud"`): Obtaining Meta WhatsApp Cloud API Credentials
 1. Sign in to [Meta for Developers](https://developers.facebook.com/) and create a **Business** app, then add the **WhatsApp** product.
@@ -122,8 +122,8 @@ Copy `.env.example` to `.env.local` (or set them in Vercel / Node hosting):
 4. Start the relay (`npm start` or Docker via `services/whatsapp-baileys/Dockerfile`) behind an internal HTTPS URL (`BAILEYS_SERVICE_URL`) and share `BAILEYS_API_SECRET` with the API server.
 
 ### 4. Deployment & Static-Site Integration
-- **Backend (`POST /api/feedback`):** Deploy the Next.js app to Vercel / Node (`npm run build && npm start`) with the environment variables above. CORS is restricted to `https://ashianasociety.com`.
-- **Static Frontend (`ashianasociety.com` on GitHub Pages):** If the API is hosted on a separate origin (e.g. `https://api.ashianasociety.com`), set `window.ASHIANA_FEEDBACK_API_URL = "https://api.ashianasociety.com/api/feedback"` and `window.ASHIANA_TURNSTILE_SITE_KEY = "<your-turnstile-site-key>"` before `script.js` loads (or host the entire Next.js app on `ashianasociety.com` so `/api/feedback` is same-origin).
+- **Backend (`POST /api/feedback`):** Deploy the Next.js app to Vercel / Node (`npm run build && npm start`) with the environment variables above. CORS permits `https://ashianasociety.com`, `https://www.ashianasociety.com`, `https://ashiananadministrator.github.io`, `APP_ORIGIN`, `VERCEL_URL`, and any comma-separated `FEEDBACK_ALLOWED_ORIGINS`.
+- **Static Frontend (`ashianasociety.com` on GitHub Pages):** GitHub Pages only serves static files and cannot run `/api/feedback` directly. Host the Next.js backend on a Node/Vercel origin (e.g. `https://api.ashianasociety.com` or `https://your-app.vercel.app`) and set `window.ASHIANA_FEEDBACK_API_URL = "https://your-backend-origin/api/feedback"` and `window.ASHIANA_TURNSTILE_SITE_KEY = "<your-turnstile-site-key>"` in `index.html` (or host the entire Next.js app on `ashianasociety.com`). Until the `/api/feedback` backend is connected, the static form gracefully falls back to a pre-filled `mailto:committee@ashianasociety.com` and Copy Message prompt.
 
 ### 5. Manual Test Plan
 1. **Validation & Counter:** Submit empty form -> blocked with accessible `aria-live` error; type >1000 chars -> blocked at 1000.

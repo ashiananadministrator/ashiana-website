@@ -3,3 +3,11 @@ Thumbs.db
 *.log
 cv/node_modules/
 cv/dist/
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env*.local
+storage/private/
+coverage/

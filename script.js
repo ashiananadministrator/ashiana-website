@@ -111,7 +111,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const originalTitle = card.dataset.titleEn ? card.dataset.titleEn.toLowerCase() : '';
             const category = card.dataset.category;
             const matchesSearch = title.includes(searchQuery) || originalTitle.includes(searchQuery);
-            const matchesCategory = activeCategory === 'all' || category === activeCategory;
+            const categoriesRaw = card.dataset.categories || card.dataset.category || '';
+            const categoriesList = categoriesRaw.split(/[\s,]+/).map(s => s.trim()).filter(Boolean);
+            const matchesCategory = activeCategory === 'all' || categoriesList.includes(activeCategory);
             
             if (matchesSearch && matchesCategory) {
                 card.classList.remove('hidden');
@@ -361,8 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.portalTranslations.en.stat_last_sgbm_val = "22 Nov 2026";
                 window.portalTranslations.en.stat_next_sgbm_val = "To Be Updated";
                 window.portalTranslations.en.stat_sgbm_count_val = "2";
-                window.portalTranslations.en.val_pmc_status_val = "TriArch D.S Appointed (22 Nov 2026)";
-                window.portalTranslations.en.stat_last_updated_val = "29 Nov 2026";
+                window.portalTranslations.en.val_pmc_status_val = "TriArch D.S";
             }
             // Hindi
             if (window.portalTranslations.hi) {
@@ -378,6 +379,59 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
+
+    // Sync "Website Last Updated" with the deployed server Last-Modified timestamp (e.g. GitHub Pages push deploy time)
+    (async function syncLastUpdatedFromServer() {
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        function formatIstShortDate(date) {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: 'numeric',
+                day: '2-digit',
+            }).formatToParts(date);
+            const day = (parts.find((p) => p.type === 'day') || {}).value || '01';
+            const monthIdx = Number(((parts.find((p) => p.type === 'month') || {}).value || '1')) - 1;
+            const year = (parts.find((p) => p.type === 'year') || {}).value || '2026';
+            return `${day} ${MONTHS[monthIdx] || 'Jan'} ${year}`;
+        }
+
+        function parseShortDateUtcMs(label) {
+            const m = /^\s*(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s*$/.exec(String(label || ''));
+            if (!m) return NaN;
+            const idx = MONTHS.findIndex((mon) => mon.toLowerCase() === m[2].toLowerCase());
+            if (idx < 0) return NaN;
+            return Date.UTC(Number(m[3]), idx, Number(m[1]));
+        }
+
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+        try {
+            const resp = await fetch(window.location.pathname || '/', { method: 'HEAD', cache: 'no-store' });
+            const rawHeader = resp.headers.get('Last-Modified');
+            if (!rawHeader) return;
+            const deployedDate = new Date(rawHeader);
+            if (Number.isNaN(deployedDate.getTime())) return;
+
+            const deployedLabel = formatIstShortDate(deployedDate);
+            const deployedDayMs = parseShortDateUtcMs(deployedLabel);
+            const existingEl = document.querySelector('[data-i18n="stat_last_updated_val"]');
+            const existingDayMs = parseShortDateUtcMs(existingEl ? existingEl.textContent : '');
+            if (!Number.isNaN(existingDayMs) && deployedDayMs <= existingDayMs) return;
+
+            if (window.portalTranslations) {
+                ['en', 'hi', 'mr'].forEach((langKey) => {
+                    if (window.portalTranslations[langKey]) {
+                        window.portalTranslations[langKey].stat_last_updated_val = deployedLabel;
+                    }
+                });
+            }
+            document.querySelectorAll('[data-i18n="stat_last_updated_val"]').forEach((el) => {
+                el.textContent = deployedLabel;
+            });
+        } catch {
+            // Preserve static/pre-stamped date when offline or header unavailable
+        }
+    })();
 
     // 9. PMC Evaluation Chart Interactivity
     const tabBtnVisual = document.getElementById('tabBtnVisual');
@@ -539,8 +593,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     sitekey: siteKey,
                     callback: (token) => { turnstileToken = token; },
                     'expired-callback': () => { turnstileToken = ''; },
+                    'error-callback': () => {
+                        turnstileToken = '';
+                        showToast('error', 'Verification check encountered an error. Please refresh and try again.');
+                    },
                 });
             }
+        };
+        script.onerror = () => {
+            if (captchaFallbackEl) captchaFallbackEl.style.display = 'flex';
+            showToast('error', 'Could not load Cloudflare Turnstile verification. Please check your connection or use email committee@ashianasociety.com.');
         };
         document.head.appendChild(script);
     }
@@ -551,10 +613,86 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showToast(kind, text) {
+    function showToast(kind, text, mailtoPayload) {
         if (!toastEl) return;
-        toastEl.className = `alert-box ${kind === 'success' ? 'alert-success' : 'alert-error'}`;
-        toastEl.textContent = text;
+        const kindClass =
+            kind === 'success'
+                ? 'alert-success'
+                : kind === 'info'
+                    ? 'alert-info'
+                    : 'alert-error';
+        toastEl.className = `alert-box ${kindClass}`;
+        toastEl.textContent = '';
+
+        const msgP = document.createElement('p');
+        msgP.style.margin = '0';
+        msgP.textContent = text;
+        toastEl.appendChild(msgP);
+
+        if (mailtoPayload) {
+            const subject = `[Ashiana CHS Feedback] ${mailtoPayload.name}${mailtoPayload.flat ? ` (${mailtoPayload.flat})` : ''}`;
+            const bodyLines = [
+                `Name: ${mailtoPayload.name}`,
+                `Flat/Wing: ${mailtoPayload.flat || 'Not provided'}`,
+                `Mobile: ${mailtoPayload.mobile || 'Not provided'}`,
+                mailtoPayload.email ? `Reply Email: ${mailtoPayload.email}` : null,
+                '',
+                'Message:',
+                mailtoPayload.message,
+            ].filter((line) => line !== null);
+
+            const formattedText = bodyLines.join('\r\n');
+            const href = `mailto:committee@ashianasociety.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(formattedText)}`;
+            const actionWrap = document.createElement('div');
+            actionWrap.style.marginTop = '0.65rem';
+            actionWrap.style.display = 'flex';
+            actionWrap.style.flexWrap = 'wrap';
+            actionWrap.style.gap = '0.5rem';
+
+            const mailLink = document.createElement('a');
+            mailLink.href = href;
+            mailLink.textContent = 'Email Committee Directly';
+            mailLink.style.display = 'inline-flex';
+            mailLink.style.alignItems = 'center';
+            mailLink.style.padding = '0.45rem 0.9rem';
+            mailLink.style.borderRadius = '6px';
+            mailLink.style.backgroundColor = '#0F3D33';
+            mailLink.style.color = '#FFFFFF';
+            mailLink.style.fontWeight = '600';
+            mailLink.style.fontSize = '0.85rem';
+            mailLink.style.textDecoration = 'none';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.textContent = 'Copy Message';
+            copyBtn.style.display = 'inline-flex';
+            copyBtn.style.alignItems = 'center';
+            copyBtn.style.padding = '0.45rem 0.9rem';
+            copyBtn.style.borderRadius = '6px';
+            copyBtn.style.border = '1px solid #0F3D33';
+            copyBtn.style.backgroundColor = '#FFFFFF';
+            copyBtn.style.color = '#0F3D33';
+            copyBtn.style.fontWeight = '600';
+            copyBtn.style.fontSize = '0.85rem';
+            copyBtn.style.cursor = 'pointer';
+            copyBtn.addEventListener('click', async () => {
+                const clipText = `To: committee@ashianasociety.com\nSubject: ${subject}\n\n${bodyLines.join('\n')}`;
+                try {
+                    await navigator.clipboard.writeText(clipText);
+                    copyBtn.textContent = 'Copied!';
+                } catch {
+                    copyBtn.textContent = 'Copy unavailable';
+                }
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Message';
+                }, 2500);
+            });
+
+            actionWrap.appendChild(mailLink);
+            actionWrap.appendChild(copyBtn);
+            toastEl.appendChild(actionWrap);
+        }
+
         toastEl.style.display = 'block';
     }
 
@@ -604,7 +742,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const endpoint = window.ASHIANA_FEEDBACK_API_URL || form.getAttribute('data-feedback-api') || '/api/feedback';
+        const endpoint = (window.ASHIANA_FEEDBACK_API_URL || form.getAttribute('data-feedback-api') || '/api/feedback').trim();
+        const mailtoFallbackData = { name, flat, mobile, email, message };
+        const originalSubmitText = submitLabel ? submitLabel.textContent : 'Send Feedback to Committee';
 
         if (submitBtn) submitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = 'Sending...';
@@ -627,7 +767,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await resp.json().catch(() => ({}));
             if (!resp.ok || !data.ok) {
-                showToast('error', data.error || 'Unable to send feedback right now. Please email committee@ashianasociety.com.');
+                const isStaticHostUnavailable = resp.status === 404 || resp.status === 405;
+                if (isStaticHostUnavailable) {
+                    showToast(
+                        'info',
+                        'Your feedback message is ready! Click "Email Committee Directly" below to send it via your email app to committee@ashianasociety.com, or click "Copy Message" to paste it directly:',
+                        mailtoFallbackData
+                    );
+                } else if (resp.status === 503) {
+                    showToast(
+                        'info',
+                        data.error || 'Automated feedback relay is temporarily unavailable. Use the buttons below to send your feedback directly to committee@ashianasociety.com:',
+                        mailtoFallbackData
+                    );
+                } else {
+                    const offerFallback = resp.status >= 500;
+                    showToast(
+                        'error',
+                        data.error || 'Unable to send feedback automatically right now. You can email committee@ashianasociety.com directly below:',
+                        offerFallback ? mailtoFallbackData : undefined
+                    );
+                }
                 return;
             }
 
@@ -639,10 +799,54 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.turnstile.reset(turnstileWidgetEl);
             }
         } catch {
-            showToast('error', 'Network error while sending feedback. Please email committee@ashianasociety.com.');
+            showToast(
+                'info',
+                'Could not reach the automated feedback relay. Use the button below to send your pre-filled email or copy the message for committee@ashianasociety.com:',
+                mailtoFallbackData
+            );
         } finally {
             if (submitBtn) submitBtn.disabled = false;
-            if (submitLabel) submitLabel.textContent = 'Send Feedback to Committee';
+            if (submitLabel) submitLabel.textContent = originalSubmitText;
+        }
+    });
+});
+
+// 11. Accessible Navigation Dropdown Toggle & Keyboard Escape Support
+document.addEventListener('DOMContentLoaded', () => {
+    const dropdowns = document.querySelectorAll('.nav-dropdown');
+    dropdowns.forEach((dd) => {
+        const toggle = dd.querySelector('.nav-dropdown-toggle');
+        if (!toggle) return;
+        toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isOpen = dd.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+    });
+
+    document.addEventListener('click', (e) => {
+        dropdowns.forEach((dd) => {
+            if (!dd.contains(e.target)) {
+                dd.classList.remove('open');
+                const toggle = dd.querySelector('.nav-dropdown-toggle');
+                if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            dropdowns.forEach((dd) => {
+                dd.classList.remove('open');
+                const toggle = dd.querySelector('.nav-dropdown-toggle');
+                if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            });
+            const nav = document.getElementById('mainNav');
+            if (nav && nav.classList.contains('active')) {
+                nav.classList.remove('active');
+                const btnIcon = document.querySelector('#mobileMenuBtn i');
+                if (btnIcon) btnIcon.className = 'fas fa-bars';
+            }
         }
     });
 });

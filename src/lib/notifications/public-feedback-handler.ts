@@ -1,0 +1,301 @@
+import { z } from "zod";
+import { sendCommitteeFeedbackEmail, type EmailSendResult } from "@/lib/notifications/email";
+import {
+  createWhatsAppNotifier,
+  formatCommitteeFeedbackWhatsAppText,
+  formatIstTimestamp,
+  sendWhatsAppWithRetry,
+  type WhatsAppNotifier,
+  type WhatsAppSendResult,
+} from "@/lib/notifications/whatsapp";
+import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
+import { sanitizePlainText } from "@/lib/security/sanitize";
+import { verifyPublicBotProtection } from "@/lib/security/turnstile";
+
+export const ALLOWED_FEEDBACK_ORIGINS = new Set<string>([
+  "https://ashianasociety.com",
+  "https://www.ashianasociety.com",
+  "https://ashiananadministrator.github.io",
+]);
+
+function normalizeOrigin(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    return null;
+  }
+}
+
+export function resolveCorsOrigin(
+  originHeader: string | null,
+  serverOrigin?: string | null
+): string | null {
+  if (!originHeader) {
+    return "https://ashianasociety.com";
+  }
+
+  const normalizedIncoming = normalizeOrigin(originHeader);
+  if (!normalizedIncoming) {
+    return null;
+  }
+
+  if (ALLOWED_FEEDBACK_ORIGINS.has(normalizedIncoming)) {
+    return normalizedIncoming;
+  }
+
+  const normalizedServer = normalizeOrigin(serverOrigin);
+  if (normalizedServer && normalizedIncoming === normalizedServer) {
+    return normalizedIncoming;
+  }
+
+  const configuredAppOrigin = normalizeOrigin(process.env.APP_ORIGIN);
+  if (configuredAppOrigin && normalizedIncoming === configuredAppOrigin) {
+    return normalizedIncoming;
+  }
+
+  const vercelOrigin = process.env.VERCEL_URL
+    ? normalizeOrigin(`https://${process.env.VERCEL_URL}`)
+    : null;
+  if (vercelOrigin && normalizedIncoming === vercelOrigin) {
+    return normalizedIncoming;
+  }
+
+  const extraOrigins = (process.env.FEEDBACK_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((entry) => normalizeOrigin(entry))
+    .filter((entry): entry is string => Boolean(entry));
+  if (extraOrigins.includes(normalizedIncoming)) {
+    return normalizedIncoming;
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedIncoming)) {
+      return normalizedIncoming;
+    }
+  }
+  return null;
+}
+
+export function buildCorsHeaders(allowedOrigin: string): Record<string, string> {
+  return {
+    "Access-Control-Allow-Origin": allowedOrigin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "600",
+    Vary: "Origin",
+  };
+}
+
+export const publicFeedbackSchema = z
+  .object({
+    name: z.string().trim().min(2, "Name is required (min 2 characters).").max(100),
+    flat: z.string().trim().max(40).optional().default(""),
+    mobile: z
+      .string()
+      .trim()
+      .max(20)
+      .refine(
+        (v) => v.length === 0 || /^[+\d\s()-]{7,20}$/.test(v),
+        "Mobile number contains invalid characters."
+      )
+      .optional()
+      .default(""),
+    email: z
+      .string()
+      .trim()
+      .max(160)
+      .refine((v) => v.length === 0 || z.string().email().safeParse(v).success, "Invalid email address.")
+      .optional()
+      .default(""),
+    message: z.string().trim().min(5, "Message must be at least 5 characters.").max(1000),
+    consent: z.literal(true, {
+      errorMap: () => ({ message: "Consent is required to share feedback with the Managing Committee." }),
+    }),
+    turnstileToken: z.string().trim().min(1, "Captcha verification is required.").max(4096),
+    websiteUrl: z.string().max(200).optional().default(""), // Honeypot
+  })
+  .strict();
+
+export interface PublicFeedbackDeps {
+  emailSender?: typeof sendCommitteeFeedbackEmail;
+  whatsappNotifier?: WhatsAppNotifier;
+  botVerifier?: typeof verifyPublicBotProtection;
+  rateLimiter?: typeof checkRateLimit;
+  retryDelayMs?: number;
+}
+
+export interface PublicFeedbackOutcome {
+  status: number;
+  headers?: Record<string, string>;
+  body: Record<string, unknown>;
+}
+
+export async function processPublicFeedbackSubmission(
+  rawBody: unknown,
+  context: { ipAddress: string; origin: string | null; serverOrigin?: string | null },
+  deps: PublicFeedbackDeps = {}
+): Promise<PublicFeedbackOutcome> {
+  const allowedOrigin = resolveCorsOrigin(context.origin, context.serverOrigin);
+  if (!allowedOrigin) {
+    return {
+      status: 403,
+      body: { ok: false, error: "CORS origin not permitted." },
+    };
+  }
+  const corsHeaders = buildCorsHeaders(allowedOrigin);
+
+  // Validate input strictly
+  const parsed = publicFeedbackSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return {
+      status: 400,
+      headers: corsHeaders,
+      body: {
+        ok: false,
+        error: "Please check your feedback form fields.",
+        details: parsed.error.flatten().fieldErrors,
+      },
+    };
+  }
+  const input = parsed.data;
+
+  // Verify honeypot & Turnstile/hCaptcha BEFORE rate-limit/sending or right with IP check
+  const botCheck = await (deps.botVerifier ?? verifyPublicBotProtection)({
+    turnstileToken: input.turnstileToken,
+    honeypot: input.websiteUrl,
+    remoteIp: context.ipAddress,
+  });
+  if (!botCheck.ok) {
+    const isNotConfigured = botCheck.reason === "CAPTCHA_NOT_CONFIGURED";
+    return {
+      status: isNotConfigured ? 503 : 400,
+      headers: corsHeaders,
+      body: {
+        ok: false,
+        code: botCheck.reason ?? "CAPTCHA_VERIFICATION_FAILED",
+        error: isNotConfigured
+          ? "Human verification is not fully configured on the feedback server yet. Please email committee@ashianasociety.com directly."
+          : "Captcha verification failed. Please retry.",
+      },
+    };
+  }
+
+  // Dual rate limit per IP: 1 per 30s AND 3 per hour
+  const rl = deps.rateLimiter ?? checkRateLimit;
+  const cooldown = await rl(`pub_fb_30s:${context.ipAddress}`, RATE_LIMIT_POLICIES.PUBLIC_FEEDBACK_COOLDOWN);
+  if (!cooldown.allowed) {
+    return {
+      status: 429,
+      headers: { ...corsHeaders, "Retry-After": String(cooldown.retryAfterSeconds) },
+      body: { ok: false, error: "Please wait 30 seconds before sending another message." },
+    };
+  }
+
+  const hourly = await rl(`pub_fb_hr:${context.ipAddress}`, RATE_LIMIT_POLICIES.PUBLIC_FEEDBACK_HOURLY);
+  if (!hourly.allowed) {
+    return {
+      status: 429,
+      headers: { ...corsHeaders, "Retry-After": String(hourly.retryAfterSeconds) },
+      body: { ok: false, error: "Rate limit exceeded (max 3 feedback submissions per hour)." },
+    };
+  }
+
+  // Sanitize all fields (strip HTML & control characters)
+  const cleanName = sanitizePlainText(input.name);
+  const cleanFlat = sanitizePlainText(input.flat);
+  const cleanMobile = sanitizePlainText(input.mobile);
+  const cleanEmail = sanitizePlainText(input.email);
+  const cleanMessage = sanitizePlainText(input.message);
+
+  if (cleanName.length < 2 || cleanMessage.length < 5) {
+    return {
+      status: 400,
+      headers: corsHeaders,
+      body: { ok: false, error: "Name or message is invalid after sanitization." },
+    };
+  }
+
+  const timestampIst = formatIstTimestamp();
+  const whatsAppText = formatCommitteeFeedbackWhatsAppText({
+    name: cleanName,
+    flat: cleanFlat,
+    mobile: cleanMobile,
+    message: cleanMessage,
+    timestampIst,
+  });
+
+  const emailSender = deps.emailSender ?? sendCommitteeFeedbackEmail;
+  const waNotifier = deps.whatsappNotifier ?? createWhatsAppNotifier();
+
+  const [emailResult, whatsappResult]: [
+    EmailSendResult,
+    WhatsAppSendResult & { attempts: number },
+  ] = await Promise.all([
+    emailSender({
+      name: cleanName,
+      flat: cleanFlat,
+      mobile: cleanMobile,
+      email: cleanEmail || undefined,
+      message: cleanMessage,
+      timestampIst,
+    }),
+    sendWhatsAppWithRetry(waNotifier, whatsAppText, {
+      maxAttempts: 3,
+      baseDelayMs: deps.retryDelayMs ?? 500,
+    }),
+  ]);
+
+  if (!emailResult.ok || !whatsappResult.ok) {
+    // Log strictly error codes without any visitor PII
+    console.error("[PUBLIC_FEEDBACK_CHANNEL_FAILURE]", {
+      emailOk: emailResult.ok,
+      emailError: emailResult.errorCode ?? null,
+      whatsappOk: whatsappResult.ok,
+      whatsappError: whatsappResult.errorCode ?? null,
+      whatsappAttempts: whatsappResult.attempts,
+    });
+  }
+
+  if (!emailResult.ok && !whatsappResult.ok) {
+    const notConfigured =
+      emailResult.errorCode === "EMAIL_PROVIDER_NOT_CONFIGURED" &&
+      (whatsappResult.errorCode === "CLOUD_NOT_CONFIGURED" ||
+        whatsappResult.errorCode === "BAILEYS_NOT_CONFIGURED");
+    return {
+      status: notConfigured ? 503 : 502,
+      headers: corsHeaders,
+      body: {
+        ok: false,
+        code: notConfigured ? "DELIVERY_NOT_CONFIGURED" : "DELIVERY_FAILED",
+        error: notConfigured
+          ? "Automated email/WhatsApp relay is not configured on the feedback server yet. Please email committee@ashianasociety.com directly."
+          : "Unable to deliver feedback right now. Please email committee@ashianasociety.com directly.",
+        channels: {
+          email: { sent: false, code: emailResult.errorCode ?? "FAILED" },
+          whatsapp: { sent: false, code: whatsappResult.errorCode ?? "FAILED" },
+        },
+      },
+    };
+  }
+
+  return {
+    status: 200,
+    headers: corsHeaders,
+    body: {
+      ok: true,
+      message:
+        emailResult.ok && whatsappResult.ok
+          ? "Thank you! Your feedback has been emailed and forwarded to the Managing Committee on WhatsApp."
+          : emailResult.ok
+            ? "Your feedback was emailed to the Managing Committee (WhatsApp delivery delayed)."
+            : "Your feedback was forwarded to the Managing Committee on WhatsApp (email delivery delayed).",
+      channels: {
+        email: { sent: emailResult.ok, provider: emailResult.provider },
+        whatsapp: { sent: whatsappResult.ok, provider: whatsappResult.provider },
+      },
+    },
+  };
+}

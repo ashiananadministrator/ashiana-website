@@ -1,0 +1,19 @@
+#!/bin/sh
+if command -v node >/dev/null 2>&1 && [ -f "scripts/update-last-updated.mjs" ]; then
+  unstaged_index=$(git diff --name-only -- index.html)
+  unstaged_trans=$(git diff --name-only -- translations.js)
+  unstaged_meta=$(git diff --name-only -- src/lib/site-meta.ts)
+
+  node scripts/update-last-updated.mjs >/dev/null 2>&1 || exit 0
+
+  if [ -z "$unstaged_index" ] && [ -n "$(git diff --name-only -- index.html)" ]; then
+    git add index.html
+  fi
+  if [ -z "$unstaged_trans" ] && [ -n "$(git diff --name-only -- translations.js)" ]; then
+    git add translations.js
+  fi
+  if [ -z "$unstaged_meta" ] && [ -n "$(git diff --name-only -- src/lib/site-meta.ts)" ]; then
+    git add src/lib/site-meta.ts
+  fi
+fi
+exit 0

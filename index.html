@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261129b">
+    <link rel="stylesheet" href="style.css?v=20261202b">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -24,7 +24,8 @@
         <div class="nav-container">
             <a href="#" class="logo" id="logoLink">
                 <span class="logo-main">Ash&zwnj;iana</span>
-                <span class="logo-sub" data-i18n="logo_sub">Redevelopment Portal</span>
+                <span class="logo-sub" data-i18n="logo_sub">Ashiana Co-Operative Housing Society Ltd.</span>
+                <span class="logo-society-loc">Sector 5, Airoli, Navi Mumbai</span>
             </a>
             
             <div class="header-counter" id="visitorCounter" title="Total Website Visitors">
@@ -47,24 +48,34 @@
                 <i class="fas fa-bars"></i>
             </button>
             
-            <nav id="mainNav">
+            <nav id="mainNav" aria-label="Primary Navigation">
                 <ul>
                     <li><a href="#heroSection" id="navHome" data-i18n="nav_home">Home</a></li>
-                    <li><a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" id="nav2ndSgbmMom" data-i18n="nav_2nd_sgbm_mom" style="color: #F59E0B; font-weight: 700;">2nd SGBM MoM</a></li>
-                    <li><a href="#pmcEvaluationSection" id="navPmcChart" data-i18n="nav_pmc_chart">PMC Evaluation</a></li>
-                    <li><a href="#portalSection" id="navPortal" data-i18n="nav_portal">Document Portal</a></li>
-                    <li><a href="#aboutRedev" id="navAbout" data-i18n="nav_about">Redevelopment Info</a></li>
-                    <li><a href="#committeeSection" id="navCommittee" data-i18n="nav_committee">Committee</a></li>
-                    <li><a href="#contactSection" id="navContact" data-i18n="nav_contact">Contact Us</a></li>
+                    <li class="nav-dropdown">
+                        <button type="button" class="nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+                            <span data-i18n="nav_society_info">Society Info</span> <i class="fas fa-chevron-down" style="font-size: 0.7rem;"></i>
+                        </button>
+                        <div class="nav-dropdown-menu" role="menu">
+                            <a href="#societyInfo" role="menuitem">Society Overview &amp; Bylaws</a>
+                            <a href="#societyInfo" role="menuitem">Emergency &amp; Security</a>
+                            <a href="#committeeSection" role="menuitem" id="navCommittee" data-i18n="nav_committee">Managing Committee</a>
+                        </div>
+                    </li>
+                    <li><a href="#redevelopmentProgress" id="navAbout" data-i18n="nav_redevelopment">Redevelopment</a></li>
+                    <li><a href="#portalSection" id="navPortal" data-i18n="nav_documents">Documents</a></li>
+                    <li><a href="#importantNoticeSection" id="navNotices" data-i18n="nav_notices">Notices</a></li>
+                    <li><a href="#contactSection" id="navContact" data-i18n="nav_feedback_contact">Feedback / Contact</a></li>
+                    <li><a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" id="nav2ndSgbmMom" class="nav-mom-pill" data-i18n="nav_2nd_sgbm_mom"><i class="fas fa-file-pdf"></i> 2nd SGBM MoM</a></li>
+                    <li><a href="/login" id="navResidentPortal" class="nav-portal-btn" data-i18n="nav_resident_portal"><i class="fas fa-user-shield"></i> Resident Portal</a></li>
                     <li>
                         <div class="lang-selector-container">
                             <i class="fas fa-globe"></i>
                             <div class="lang-selector-links" id="langSelectorLinks">
-                                <button class="lang-link active" data-lang="en">English</button>
+                                <button class="lang-link active" data-lang="en">EN</button>
                                 <span class="lang-separator">|</span>
-                                <button class="lang-link" data-lang="hi">हिंदी</button>
+                                <button class="lang-link" data-lang="hi">हि</button>
                                 <span class="lang-separator">|</span>
-                                <button class="lang-link" data-lang="mr">मराठी</button>
+                                <button class="lang-link" data-lang="mr">म</button>
                             </div>
                         </div>
                     </li>
@@ -79,15 +90,18 @@
             <div class="notice-content">
                 <span class="notice-badge"><i class="fas fa-check-circle"></i> <span data-i18n="important_notice_badge">2ND SGBM OUTCOME</span></span>
                 <span class="notice-text" data-i18n="important_notice_text">
-                    In the 2nd Special General Body Meeting (SGBM) held on Sunday, 22 Nov 2026 (57 members present), TriArch D.S (TriArch Design Studio) was unanimously appointed as Project Management Consultant (PMC). Signed Minutes of Meeting and SGBM event photos are now published.
+                    In the 2nd Special General Body Meeting (SGBM) held on Sunday, 22 Nov 2026 (57 members present), TriArch D.S (TriArch Design Studio) was unanimously appointed as Project Management Consultant (PMC). Official PMC Appointment Letter (27 Nov 2026), Signed Minutes of Meeting, and SGBM event photos are now published.
                 </span>
             </div>
             <div class="notice-actions" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
                 <a href="#sgbmGallery" class="btn-notice-chart" id="btnImportantNoticePhotos">
-                    <i class="fas fa-images"></i> <span>SGBM Photos</span>
+                    <i class="fas fa-images"></i> <span data-i18n="btn_sgbm_photos">SGBM Photos</span>
                 </a>
                 <a href="#pmcEvaluationSection" class="btn-notice-chart" id="btnImportantNoticeChart">
                     <i class="fas fa-chart-line"></i> <span data-i18n="btn_view_pmc_chart">View PMC Chart</span>
+                </a>
+                <a href="documents/PMC_Appointment_Letter.pdf" download="TriArch_PMC_Appointment_Letter.pdf" class="btn-notice-download" id="btnImportantNoticePmcLetter">
+                    <i class="fas fa-file-signature"></i> <span data-i18n="btn_pmc_letter">Appointment Letter</span>
                 </a>
                 <a href="documents/2nd_SGBM_Minutes.pdf" download class="btn-notice-download" id="btnImportantNoticeDownload">
                     <i class="fas fa-download"></i> <span data-i18n="btn_minutes">Minutes</span>
@@ -102,62 +116,74 @@
         <div class="hero-container">
             <div class="hero-content">
                 <span class="hero-tag" id="redevStatusBadge"><span data-i18n="status_label">Status:</span> <span data-i18n="status_val">In Progress</span></span>
-                <h1 id="mainHeroTitle" data-i18n="hero_title">Ashiana Co-Operative Housing Society Ltd.</h1>
+                <h1 id="mainHeroTitle" data-i18n="hero_title">Ashiana — A Community Built on Trust, Transparency &amp; Togetherness.</h1>
+                <p class="hero-subtitle" data-i18n="hero_desc">
+                    Stay informed about society updates, notices, meetings and our redevelopment journey.
+                </p>
                 <div class="hero-address" id="heroAddressContainer">
                     <i class="fas fa-map-marker-alt"></i>
-                    <span data-i18n="hero_address">TYPE: AL-6, BLDG NO 1 TO 4, COND NO 3, SEC 5, AIROLI, NAVI MUMBAI 400708</span>
+                    <span data-i18n="hero_address">Ashiana Co-Operative Housing Society Ltd. &bull; TYPE: AL-6, BLDG NO 1 TO 4, COND NO 3, SEC 5, AIROLI, NAVI MUMBAI 400708</span>
                 </div>
-                <p class="hero-address" style="font-size: 1rem; color: #cbd5e1; margin-bottom: 2rem;" data-i18n="hero_desc">
-                    Welcome to the official transparency portal for Ashiana CHS. This website is established to keep all members fully informed with legal notifications, PMC updates, notices, resolutions, and structural annexures during our society's redevelopment process.
-                </p>
                 <div class="hero-actions">
-                    <a href="#portalSection" class="btn btn-primary" id="heroDocumentsBtn">
-                        <i class="fas fa-file-pdf"></i> <span data-i18n="btn_view_docs">View Documents</span>
+                    <a href="#societyInfo" class="btn btn-primary" id="heroExploreBtn">
+                        <i class="fas fa-building"></i> <span data-i18n="btn_explore_society">Explore Society</span>
                     </a>
-                    <a href="#contactSection" class="btn btn-secondary" id="heroContactBtn">
-                        <i class="fas fa-envelope"></i> <span data-i18n="btn_contact_comm">Contact Committee</span>
+                    <a href="#redevelopmentProgress" class="btn btn-secondary" id="heroDocumentsBtn">
+                        <i class="fas fa-road"></i> <span data-i18n="btn_redev_journey">Redevelopment Journey</span>
+                    </a>
+                    <a href="/login" class="btn btn-secondary" id="heroContactBtn">
+                        <i class="fas fa-user-shield"></i> <span data-i18n="nav_resident_portal">Resident Portal</span>
                     </a>
                 </div>
             </div>
-            <div class="hero-image-container">
-                <div class="hero-card" id="quickStatsCard">
-                    <h3 data-i18n="stats_title">Quick Project Info</h3>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_authority">Authority</span>
-                        <span class="hero-stat-val" data-i18n="val_nmmc_cidco">NMMC / CIDCO</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_pmc_status">PMC Status</span>
-                        <span class="hero-stat-val" data-i18n="val_pmc_status_val">TriArch D.S Appointed (22 Nov 2026)</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_sgbm_count">Total SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">2</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_agm_count">Total AGM</span>
-                        <span class="hero-stat-val" data-i18n="stat_agm_count_val">2</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_last_sgbm">Last SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">22 Nov 2026</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_next_sgbm">Next SGBM</span>
-                        <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">To Be Updated</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_last_agm">Last AGM</span>
-                        <span class="hero-stat-val" data-i18n="stat_last_agm_val">14 Jun 2026</span>
-                    </div>
-                    <div class="hero-stat-row">
-                        <span class="hero-stat-label" data-i18n="stat_next_agm">Next AGM</span>
-                        <span class="hero-stat-val" data-i18n="stat_next_agm_val">To Be Updated</span>
-                    </div>
-                    <div class="hero-stat-row" style="border: none;">
-                        <span class="hero-stat-label" data-i18n="stat_last_updated">Website Last Updated</span>
-                        <span class="hero-stat-val" data-i18n="stat_last_updated_val">29 Nov 2026</span>
-                    </div>
+        </div>
+    </section>
+
+    <!-- Quick Project Information Section -->
+    <section class="quick-info-section" id="quickInfoSection">
+        <div class="quick-info-container">
+            <div class="quick-info-header">
+                <div>
+                    <h2 data-i18n="stats_title">Quick Project Info</h2>
+                    <p data-i18n="stats_subtitle">Official governance and redevelopment milestones for Ashiana Co-Operative Housing Society Ltd.</p>
+                </div>
+            </div>
+            <div class="quick-info-grid" id="quickStatsCard">
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_authority">Authority</span>
+                    <span class="hero-stat-val" data-i18n="val_nmmc_cidco">NMMC / CIDCO</span>
+                </div>
+                <div class="quick-info-card highlight-card">
+                    <span class="hero-stat-label" data-i18n="stat_pmc_status">PMC Status</span>
+                    <span class="hero-stat-val" data-i18n="val_pmc_status_val">TriArch D.S</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_last_updated">Website Last Updated</span>
+                    <span class="hero-stat-val" data-i18n="stat_last_updated_val">02 Dec 2026</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_sgbm_count">Total SGBM</span>
+                    <span class="hero-stat-val" data-i18n="stat_sgbm_count_val">2</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_last_sgbm">Last SGBM</span>
+                    <span class="hero-stat-val" data-i18n="stat_last_sgbm_val">22 Nov 2026</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_next_sgbm">Next SGBM</span>
+                    <span class="hero-stat-val" data-i18n="stat_next_sgbm_val">To Be Updated</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_agm_count">Total AGM</span>
+                    <span class="hero-stat-val" data-i18n="stat_agm_count_val">2</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_last_agm">Last AGM</span>
+                    <span class="hero-stat-val" data-i18n="stat_last_agm_val">14 Jun 2026</span>
+                </div>
+                <div class="quick-info-card">
+                    <span class="hero-stat-label" data-i18n="stat_next_agm">Next AGM</span>
+                    <span class="hero-stat-val" data-i18n="stat_next_agm_val">To Be Updated</span>
                 </div>
             </div>
         </div>
@@ -172,7 +198,7 @@
             </div>
             <div class="progress-timeline-container">
                 <div class="progress-line">
-                    <div class="progress-line-fill" style="width: 40%;"></div>
+                    <div class="progress-line-fill"></div>
                 </div>
                 <div class="progress-steps">
                     <!-- Step 1 -->
@@ -194,13 +220,13 @@
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_completed">Completed</span>
                             <h4 data-i18n="stage_2_title">PMC Appointment</h4>
-                            <p data-i18n="stage_2_desc">Selecting &amp; Appointing TriArch D.S</p>
+                            <p data-i18n="stage_2_desc">Selected &amp; Appointed TriArch D.S (27 Nov 2026)</p>
                         </div>
                     </div>
                     <!-- Step 3 -->
-                    <div class="progress-step active">
+                    <div class="progress-step awaiting">
                         <div class="step-icon">
-                            <i class="fas fa-spinner fa-spin"></i>
+                            <i class="fas fa-hourglass-half"></i>
                         </div>
                         <div class="step-content">
                             <span class="step-status" data-i18n="status_awaiting">Awaiting Soon</span>
@@ -241,6 +267,65 @@
                             <p data-i18n="stage_6_desc">Demolition, Construction & Handover</p>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prominent 2nd SGBM Section -->
+    <section class="sgbm2-section" id="sgbm2Section">
+        <div class="sgbm2-container">
+            <div class="section-header" style="margin-bottom: 2rem;">
+                <span class="pmc-badge"><i class="fas fa-landmark"></i> 2ND SPECIAL GENERAL BODY MEETING</span>
+                <h2 data-i18n="sgbm2_section_title">2nd SGBM Highlights &amp; PMC Appointment</h2>
+                <p data-i18n="sgbm2_section_desc">Official outcome, signed resolution minutes, and member gallery from the 2nd Special General Body Meeting held on 22 November 2026.</p>
+            </div>
+
+            <div class="sgbm2-summary-card">
+                <div class="sgbm2-meta-pills">
+                    <span class="sgbm2-pill"><i class="far fa-calendar-check"></i> 22 November 2026</span>
+                    <span class="sgbm2-pill"><i class="fas fa-users"></i> 57 Members Present</span>
+                    <span class="sgbm2-pill pill-success"><i class="fas fa-check-circle"></i> TriArch D.S Unanimously Appointed as PMC</span>
+                    <span class="sgbm2-pill pill-success"><i class="fas fa-file-signature"></i> <span data-i18n="sgbm2_pill_letter">Appointment Letter Issued: 27 Nov 2026</span></span>
+                </div>
+                <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.7; max-width: 820px; margin-bottom: 1.25rem;">
+                    At Shri Siddhivinayak Mandir Hall, Sector 5, Airoli, the General Body reviewed the Scrutiny &amp; Site Visit Committee evaluation of shortlisted Project Management Consultants and unanimously approved the appointment of <strong>M/s. TriArch Design Studio (TriArch D.S)</strong> as the society's PMC under Section 79A guidelines. The formal Letter of Appointment was issued on <strong>27 November 2026</strong>.
+                </p>
+                <div class="sgbm2-actions">
+                    <a href="documents/PMC_Appointment_Letter.pdf" target="_blank" rel="noopener noreferrer" class="sgbm2-btn-primary" id="btnSgbm2PmcLetter">
+                        <i class="fas fa-file-signature"></i> <span data-i18n="btn_view_pmc_letter">View PMC Appointment Letter (PDF)</span>
+                    </a>
+                    <a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" class="sgbm2-btn-primary">
+                        <i class="fas fa-file-pdf"></i> View Signed 2nd SGBM Minutes (PDF)
+                    </a>
+                    <a href="documents/2nd_SGBM_Notice.pdf" target="_blank" rel="noopener noreferrer" class="sgbm2-btn-secondary">
+                        <i class="fas fa-file-alt"></i> View 2nd SGBM Notice
+                    </a>
+                    <a href="#pmcEvaluationSection" class="sgbm2-btn-secondary">
+                        <i class="fas fa-chart-bar"></i> PMC Evaluation Chart
+                    </a>
+                </div>
+            </div>
+
+            <div id="sgbmGallery">
+                <div class="section-header" style="margin-bottom: 1.25rem; text-align: left;">
+                    <h3 style="font-family: var(--font-heading); color: var(--primary); font-size: 1.45rem; margin-bottom: 0.35rem;"><i class="fas fa-camera" style="color: var(--accent); margin-right: 0.45rem;"></i> 2nd SGBM Photo Gallery (22 Nov 2026)</h3>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.96rem;">Shri Siddhivinayak Mandir Hall, Sector 5, Airoli &bull; 57 Members Present &bull; Unanimous Appointment of TriArch D.S as PMC</p>
+                </div>
+                <div class="sgbm2-gallery-grid">
+                    <a href="public/images/sgbm-2/sgbm-2-01.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-01.jpg" alt="2nd SGBM Photo 1" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-02.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-02.jpg" alt="2nd SGBM Photo 2" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-03.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-03.jpg" alt="2nd SGBM Photo 3" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-04.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-04.jpg" alt="2nd SGBM Photo 4" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-05.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-05.jpg" alt="2nd SGBM Photo 5" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-06.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-06.jpg" alt="2nd SGBM Photo 6" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-07.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-07.jpg" alt="2nd SGBM Photo 7" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-08.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-08.jpg" alt="2nd SGBM Photo 8" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-09.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-09.jpg" alt="2nd SGBM Photo 9" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-10.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-10.jpg" alt="2nd SGBM Photo 10" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-11.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-11.jpg" alt="2nd SGBM Photo 11" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-12.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-12.jpg" alt="2nd SGBM Photo 12" loading="lazy" /></a>
+                    <a href="public/images/sgbm-2/sgbm-2-13.jpg" target="_blank" rel="noopener noreferrer" class="sgbm2-photo-card"><img src="public/images/sgbm-2/sgbm-2-13.jpg" alt="2nd SGBM Photo 13" loading="lazy" /></a>
                 </div>
             </div>
         </div>
@@ -555,12 +640,15 @@
         <div class="portal-controls" id="portalControlsContainer">
             <div class="search-box" id="searchBoxContainer">
                 <i class="fas fa-search search-icon"></i>
-                <input type="text" id="docSearch" placeholder="Search documents by name (e.g. SGM, resolution, NMMC)..." data-i18n-placeholder="search_placeholder">
+                <input type="text" id="docSearch" placeholder="Search documents by name (e.g. SGM, resolution, NMMC)..." data-i18n-placeholder="placeholder_search">
             </div>
             <div class="filter-tags" id="filterButtonsContainer">
                 <button class="filter-btn active" data-filter="all" id="filterBtnAll" data-i18n="filter_all">All Documents</button>
-                <button class="filter-btn" data-filter="agm" id="filterBtnAgm" data-i18n="filter_agm">AGM</button>
                 <button class="filter-btn" data-filter="sgbm" id="filterBtnSgbm" data-i18n="filter_sgbm">SGBM</button>
+                <button class="filter-btn" data-filter="agm" id="filterBtnAgm" data-i18n="filter_agm">AGM</button>
+                <button class="filter-btn" data-filter="redevelopment" id="filterBtnRedev" data-i18n="filter_redev">Redevelopment</button>
+                <button class="filter-btn" data-filter="notices" id="filterBtnNotices" data-i18n="filter_notices">Notices &amp; Circulars</button>
+                <button class="filter-btn" data-filter="bylaws" id="filterBtnBylaws" data-i18n="filter_bylaws">Society Bylaws</button>
                 <button class="filter-btn" data-filter="advt" id="filterBtnAdvt" data-i18n="filter_advt">Advt</button>
                 <button class="filter-btn" data-filter="resources" id="filterBtnResources" data-i18n="filter_resources">Resident Resources</button>
                 <button class="filter-btn" data-filter="annexures" id="filterBtnAnnexures" data-i18n="filter_annexures">Annexures</button>
@@ -580,8 +668,32 @@
                 <div class="col-action" data-i18n="table_col_action">Action</div>
             </div>
 
-            <!-- 1. 2nd SGBM Minutes of Meeting -->
-            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" id="docCard2ndSgbmMinutes" data-title-en="2nd SGBM Minutes of Meeting (PMC Appointment - TriArch D.S)">
+            <!-- 1. TriArch PMC Appointment Letter -->
+            <div class="doc-card doc-table-row category-redevelopment" data-category="redevelopment" data-categories="redevelopment resources sgbm" id="docCardPmcLetter" data-title-en="TriArch D.S PMC Appointment Letter (TriArch Design Studio)">
+                <div class="col-title">
+                    <h3 class="doc-title" data-i18n="doc_pmc_letter">PMC Appointment Letter — TriArch D.S (TriArch Design Studio)</h3>
+                </div>
+                <div class="col-category">
+                    <span class="doc-display-category" data-i18n="filter_redev">Redevelopment</span>
+                </div>
+                <div class="col-date">
+                    <i class="far fa-calendar-alt"></i> <span data-i18n="doc_date_pmc_letter">27 Nov 2026</span>
+                </div>
+                <div class="col-format">
+                    <span class="doc-type"><i class="fas fa-file-pdf"></i> <span data-i18n="badge_pdf">PDF File</span></span>
+                </div>
+                <div class="col-status">
+                    <span class="doc-category-tag" data-i18n="filter_redev" style="display:none;">Redevelopment</span>
+                </div>
+                <div class="col-action">
+                    <a href="documents/PMC_Appointment_Letter.pdf" download="TriArch_PMC_Appointment_Letter.pdf" class="btn-download" id="btnDownloadPmcLetter">
+                        <i class="fas fa-download"></i> <span data-i18n="btn_download">Download</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 2. 2nd SGBM Minutes of Meeting -->
+            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" data-categories="sgbm redevelopment" id="docCard2ndSgbmMinutes" data-title-en="2nd SGBM Minutes of Meeting (PMC Appointment - TriArch D.S)">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_2nd_sgbm_minutes">2nd SGBM Minutes of Meeting (PMC Appointment)</h3>
                 </div>
@@ -605,7 +717,7 @@
             </div>
 
             <!-- 2. PMC Comparative Evaluation Chart -->
-            <div class="doc-card doc-table-row category-annexures" data-category="annexures" id="docCardPmcEvalChart" data-title-en="PMC Comparative Evaluation Chart (3 Shortlisted PMCs)">
+            <div class="doc-card doc-table-row category-annexures" data-category="annexures" data-categories="annexures redevelopment" id="docCardPmcEvalChart" data-title-en="PMC Comparative Evaluation Chart (3 Shortlisted PMCs)">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_pmc_eval_chart">PMC Comparative Evaluation Chart (3 Shortlisted PMCs)</h3>
                 </div>
@@ -628,7 +740,7 @@
                 </div>
             </div>
 
-            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" id="docCard2ndSgbmNotice" data-title-en="2nd SGBM Notice (PMC Selection)">
+            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" data-categories="sgbm notices redevelopment" id="docCard2ndSgbmNotice" data-title-en="2nd SGBM Notice (PMC Selection)">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_2nd_sgbm_notice">2nd SGBM Notice (PMC Selection)</h3>
                 </div>
@@ -653,7 +765,7 @@
             </div>
 
             <!-- 2. 1st SGBM Minutes of Meeting -->
-            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" id="docCard1stSgbmMinutes" data-title-en="1st SGBM Minutes of Meeting">
+            <div class="doc-card doc-table-row category-sgbm" data-category="sgbm" data-categories="sgbm redevelopment" id="docCard1stSgbmMinutes" data-title-en="1st SGBM Minutes of Meeting">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_1st_sgbm_minutes">1st SGBM Minutes of Meeting</h3>
                 </div>
@@ -678,7 +790,7 @@
             </div>
 
             <!-- 2. AGM Notice & Annual Report -->
-            <div class="doc-card doc-table-row category-agm" data-category="agm" id="docCardAgmReportNotice" data-title-en="2nd AGM Notice & Annual Report">
+            <div class="doc-card doc-table-row category-agm" data-category="agm" data-categories="agm notices" id="docCardAgmReportNotice" data-title-en="2nd AGM Notice & Annual Report">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_agm_notice">2nd AGM Notice & Annual Report</h3>
                 </div>
@@ -703,7 +815,7 @@
             </div>
 
             <!-- 2. 1st AGM Minutes of Meeting -->
-            <div class="doc-card doc-table-row category-agm" data-category="agm" id="docCard1stAgmMinutes" data-title-en="1st AGM Minutes of Meeting">
+            <div class="doc-card doc-table-row category-agm" data-category="agm" data-categories="agm" id="docCard1stAgmMinutes" data-title-en="1st AGM Minutes of Meeting">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_1st_agm_minutes">1st AGM Minutes of Meeting</h3>
                 </div>
@@ -727,7 +839,7 @@
             </div>
 
             <!-- 3. 1st AGM Notice -->
-            <div class="doc-card doc-table-row category-agm" data-category="agm" id="docCard1stAgmNotice" data-title-en="1st AGM Notice">
+            <div class="doc-card doc-table-row category-agm" data-category="agm" data-categories="agm notices" id="docCard1stAgmNotice" data-title-en="1st AGM Notice">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_1st_agm_notice">1st AGM Notice</h3>
                 </div>
@@ -751,7 +863,7 @@
             </div>
 
             <!-- 3. PMC Tender Notice -->
-            <div class="doc-card doc-table-row category-advt" data-category="advt" id="docCardPmcTenderNotice" data-title-en="PMC Tender Notice">
+            <div class="doc-card doc-table-row category-advt" data-category="advt" data-categories="advt notices redevelopment" id="docCardPmcTenderNotice" data-title-en="PMC Tender Notice">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_pmc_tender_notice">PMC Tender Notice</h3>
                 </div>
@@ -775,7 +887,7 @@
             </div>
 
             <!-- 4. Society Registration Certificate -->
-            <div class="doc-card doc-table-row category-resources" data-category="resources" id="docCardRegCert" data-title-en="Society Registration Certificate">
+            <div class="doc-card doc-table-row category-resources" data-category="resources" data-categories="resources bylaws" id="docCardRegCert" data-title-en="Society Registration Certificate">
                 <div class="col-title">
                     <h3 class="doc-title" data-i18n="doc_reg_cert">Society Registration Certificate</h3>
                 </div>
@@ -834,6 +946,60 @@
                         <h4 style="font-family: var(--font-body); font-weight: 700; margin-bottom: 0.5rem;" data-i18n="card_pmc_title">Reputed PMC</h4>
                         <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="card_pmc_desc">Professional PMCs appointed to safeguard the interests of all members.</p>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Society Information Section -->
+    <section class="society-info-section" id="societyInfo">
+        <div class="society-info-container">
+            <div class="section-header" style="margin-bottom: 2.25rem;">
+                <span class="pmc-badge"><i class="fas fa-building"></i> RESIDENT GUIDE &amp; GOVERNANCE</span>
+                <h2 data-i18n="society_info_title">Society Information &amp; Resident Guide</h2>
+                <p data-i18n="society_info_desc">Essential society details, office timings, governance standards, and statutory references for Ashiana CHS residents.</p>
+            </div>
+
+            <div class="society-info-grid">
+                <div class="society-info-card">
+                    <h3><i class="fas fa-id-card"></i> Society Overview</h3>
+                    <ul class="society-info-list">
+                        <li><strong>Registered Name:</strong> Ashiana Co-Operative Housing Society Ltd.</li>
+                        <li><strong>Registration No:</strong> N.B.O.M/CIDCO/HSG(TC)10786/D.R. (Estd: 2025)</li>
+                        <li><strong>Location:</strong> Type AL-6, Bldg No. 1 to 4, Cond No. 3, Sector 5, Airoli, Navi Mumbai 400708</li>
+                        <li><strong>Planning Authority:</strong> NMMC / CIDCO</li>
+                    </ul>
+                </div>
+
+                <div class="society-info-card">
+                    <h3><i class="fas fa-phone-alt"></i> Emergency &amp; Municipal Contacts</h3>
+                    <ul class="society-info-list">
+                        <li><strong>National Emergency Helpline:</strong> 112 (Police, Fire &amp; Medical)</li>
+                        <li><strong>Fire Brigade / Ambulance:</strong> 101 / 108</li>
+                        <li><strong>Society Office Hours:</strong> Sundays, 10:00 AM &ndash; 12:30 PM</li>
+                        <li><strong>Official Email:</strong> <a href="mailto:committee@ashianasociety.com" style="color: var(--primary); font-weight: 600;">committee@ashianasociety.com</a></li>
+                    </ul>
+                </div>
+
+                <div class="society-info-card">
+                    <h3><i class="fas fa-shield-alt"></i> Security &amp; Resident Guidelines</h3>
+                    <ul class="society-info-list">
+                        <li>All visitors, delivery personnel, and contractors must register at the entry gate.</li>
+                        <li>Society circulars and meeting notices are published simultaneously on the website document portal.</li>
+                        <li>No unauthorized structural changes or corridor obstructions in common passages.</li>
+                        <li>Submit society queries through the verified Managing Committee feedback form below.</li>
+                    </ul>
+                </div>
+
+                <div class="society-info-card">
+                    <h3><i class="fas fa-balance-scale"></i> Bylaws &amp; Section 79A Governance</h3>
+                    <ul class="society-info-list">
+                        <li>Redevelopment proceedings strictly follow Maharashtra Co-operative Societies Act Section 79A directives.</li>
+                        <li>General Body resolutions (AGM / SGBM) require documented attendance and quorum verification.</li>
+                        <li><a href="documents/Society_Registration_Certificate.png" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">View Society Registration Certificate</a></li>
+                        <li><a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">Read 2nd SGBM Signed Minutes (22 Nov 2026)</a></li>
+                        <li><a href="documents/PMC_Appointment_Letter.pdf" target="_blank" rel="noopener noreferrer" style="color: var(--primary); font-weight: 600;">View TriArch D.S PMC Appointment Letter (27 Nov 2026)</a></li>
+                    </ul>
                 </div>
             </div>
         </div>
@@ -969,14 +1135,15 @@
 
                     <!-- PMC Appointment -->
                     <div class="meeting-card doc-card">
-                        <h4 class="meeting-card-title" data-i18n="doc_pmc_letter">PMC Appointment Letter</h4>
+                        <h4 class="meeting-card-title" data-i18n="doc_pmc_letter">PMC Appointment Letter — TriArch D.S (TriArch Design Studio)</h4>
                         <div class="meeting-card-meta">
+                            <span class="meta-date"><i class="far fa-calendar-alt"></i> <strong data-i18n="history_date">Date: </strong><span data-i18n="doc_date_pmc_letter">27 Nov 2026</span></span>
                             <span><i class="fas fa-file-pdf"></i> <span data-i18n="badge_pdf">PDF File</span></span>
                             <span class="doc-category-tag" style="display:none;"></span>
                         </div>
-                        <p class="meeting-card-desc">PMC Appointment Letter for redevelopment.</p>
+                        <p class="meeting-card-desc" data-i18n="doc_pmc_letter_desc">Official Letter of Appointment issued to M/s. TriArch Design Studio as PMC on 27 Nov 2026.</p>
                         <div class="meeting-card-links">
-                            <a href="documents/PMC_Appointment_Letter.pdf" download class="meeting-doc-btn btn-download">
+                            <a href="documents/PMC_Appointment_Letter.pdf" download="TriArch_PMC_Appointment_Letter.pdf" class="meeting-doc-btn btn-download">
                                 <i class="fas fa-download"></i> <span data-i18n="btn_download">Download</span>
                             </a>
                         </div>
@@ -1186,36 +1353,14 @@
                             <a href="documents/2nd_SGBM_Minutes.pdf" download class="meeting-doc-btn btn-download">
                                 <i class="fas fa-download"></i> <span data-i18n="btn_minutes">Minutes</span>
                             </a>
+                            <a href="documents/PMC_Appointment_Letter.pdf" download="TriArch_PMC_Appointment_Letter.pdf" class="meeting-doc-btn btn-download">
+                                <i class="fas fa-file-signature"></i> <span data-i18n="btn_pmc_letter">Appointment Letter</span>
+                            </a>
                             <a href="#pmcEvaluationSection" class="meeting-doc-btn btn-download" style="background-color: var(--primary);"><i class="fas fa-chart-line"></i> <span data-i18n="btn_eval_chart">Evaluation Chart</span></a>
                             <a href="#sgbmGallery" class="meeting-doc-btn btn-download" style="background-color: var(--accent); color: #0f172a;"><i class="fas fa-images"></i> <span>Photos (13)</span></a>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 2nd SGBM Photo Gallery Section -->
-    <section id="sgbmGallery" class="meeting-history-section" style="padding-top: 2rem;">
-        <div class="container">
-            <div class="section-header">
-                <h2><i class="fas fa-camera"></i> 2nd SGBM Photo Gallery (22 Nov 2026)</h2>
-                <p>Shri Siddhivinayak Mandir Hall, Sector 5, Airoli &bull; 57 Members Present &bull; Unanimous Appointment of TriArch D.S as PMC</p>
-            </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
-                <a href="public/images/sgbm-2/sgbm-2-01.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-01.jpg" alt="2nd SGBM Photo 1" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-02.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-02.jpg" alt="2nd SGBM Photo 2" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-03.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-03.jpg" alt="2nd SGBM Photo 3" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-04.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-04.jpg" alt="2nd SGBM Photo 4" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-05.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-05.jpg" alt="2nd SGBM Photo 5" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-06.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-06.jpg" alt="2nd SGBM Photo 6" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-07.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-07.jpg" alt="2nd SGBM Photo 7" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-08.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-08.jpg" alt="2nd SGBM Photo 8" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-09.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-09.jpg" alt="2nd SGBM Photo 9" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-10.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-10.jpg" alt="2nd SGBM Photo 10" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-11.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-11.jpg" alt="2nd SGBM Photo 11" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-12.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-12.jpg" alt="2nd SGBM Photo 12" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
-                <a href="public/images/sgbm-2/sgbm-2-13.jpg" target="_blank" rel="noopener noreferrer" class="meeting-card" style="padding: 0.5rem; overflow: hidden;"><img src="public/images/sgbm-2/sgbm-2-13.jpg" alt="2nd SGBM Photo 13" loading="lazy" style="width: 100%; height: 190px; object-fit: cover; border-radius: 8px;" /></a>
             </div>
         </div>
     </section>
@@ -1333,7 +1478,7 @@
                             <div id="fbTurnstileWidget"></div>
                             <label class="captcha-fallback-label" id="fbCaptchaFallback">
                                 <input type="checkbox" id="fbHumanCheck">
-                                <span data-i18n="fb_captcha_check">Verify I am human (Cloudflare Turnstile protection)</span>
+                                <span data-i18n="fb_captcha_check">Verify I am human</span>
                             </label>
                         </div>
 
@@ -1372,11 +1517,12 @@
                     <h4 class="footer-title" data-i18n="footer_quick_links">Quick Links</h4>
                     <ul>
                         <li><a href="#heroSection" data-i18n="nav_home">Home</a></li>
-                        <li><a href="#pmcEvaluationSection" data-i18n="nav_pmc_chart">PMC Evaluation</a></li>
-                        <li><a href="#portalSection" data-i18n="nav_portal">Document Portal</a></li>
-                        <li><a href="#aboutRedev" data-i18n="nav_about">Redevelopment Info</a></li>
-                        <li><a href="#committeeSection" data-i18n="nav_committee">Committee</a></li>
-                        <li><a href="#contactSection" data-i18n="nav_contact">Contact Us</a></li>
+                        <li><a href="#societyInfo" data-i18n="nav_society_info">Society Info</a></li>
+                        <li><a href="#redevelopmentProgress" data-i18n="redev_title">Redevelopment Tracker</a></li>
+                        <li><a href="documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" data-i18n="nav_2nd_sgbm_mom">2nd SGBM MoM</a></li>
+                        <li><a href="#portalSection" data-i18n="nav_documents">Documents</a></li>
+                        <li><a href="/login" data-i18n="nav_resident_portal">Resident Portal</a></li>
+                        <li><a href="#contactSection" data-i18n="nav_feedback_contact">Feedback / Contact</a></li>
                     </ul>
                 </div>
                 
@@ -1390,9 +1536,12 @@
             </div>
             
             <div class="footer-bottom">
-                <div class="footer-counter" id="footerVisitorCounter" title="Total Website Visitors">
-                    <i class="fas fa-eye"></i>
-                    <span><span data-i18n="visitors_label">Visitors:</span> <strong id="footerVisitorCountValue">1,486</strong></span>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <div class="footer-counter" id="footerVisitorCounter" title="Total Website Visitors" style="margin: 0;">
+                        <i class="fas fa-eye"></i>
+                        <span><span data-i18n="visitors_label">Visitors:</span> <strong id="footerVisitorCountValue">1,486</strong></span>
+                    </div>
+                    <span class="footer-updated-pill"><i class="far fa-clock"></i> <span data-i18n="stat_last_updated">Website Last Updated</span>: <span data-i18n="stat_last_updated_val">02 Dec 2026</span></span>
                 </div>
                 <p class="footer-copyright" data-i18n="footer_copyright">&copy; 2026 Ashiana Co-Operative Housing Society Ltd. All rights reserved.</p>
                 <p class="footer-disclaimer-text" data-i18n="footer_disclaimer">Disclaimer: This website is for informational and transparency purposes strictly intended for the members of Ashiana CHS, Sector 5, Airoli. Documents uploaded here are draft copies subject to general body consensus and statutory approval.</p>
@@ -1405,8 +1554,14 @@
         <i class="fas fa-chevron-up"></i>
     </button>
 
+    <!-- Feedback Backend & Turnstile Configuration (set ASHIANA_FEEDBACK_API_URL when frontend is on GitHub Pages and Next.js backend is hosted on Vercel/Node) -->
+    <script>
+        window.ASHIANA_FEEDBACK_API_URL = window.ASHIANA_FEEDBACK_API_URL || '';
+        window.ASHIANA_TURNSTILE_SITE_KEY = window.ASHIANA_TURNSTILE_SITE_KEY || '';
+    </script>
+
     <!-- Scripts -->
-    <script src="translations.js?v=20261129b"></script>
-    <script src="script.js?v=20261129b"></script>
+    <script src="translations.js?v=20261202a"></script>
+    <script src="script.js?v=20261202c"></script>
 </body>
 </html>

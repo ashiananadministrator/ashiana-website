@@ -1,0 +1,39 @@
+name: Auto-Update Website Last Updated Date
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  stamp-last-updated:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Stamp Website Last Updated from commit date (IST)
+        run: node scripts/update-last-updated.mjs --from-git
+
+      - name: Commit updated date if changed
+        run: |
+          if [ -n "$(git status --porcelain -- index.html translations.js src/lib/site-meta.ts)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html translations.js src/lib/site-meta.ts
+            git commit -m "chore: update Website Last Updated date [skip ci]"
+            git push
+          else
+            echo "Website Last Updated is already current."
+          fi
