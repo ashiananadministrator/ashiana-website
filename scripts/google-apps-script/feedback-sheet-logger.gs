@@ -18,6 +18,9 @@
 
 const SHEET_TITLE = "Ashiana CHS — Feedback Log (committee@ashianasociety.com)";
 const TAB_NAME = "Feedback Log";
+// Optional: if deploying from a secondary Gmail (when Google Workspace restricts "Anyone"),
+// paste the target Google Sheet ID from its URL (/d/<SPREADSHEET_ID>/edit) below:
+const TARGET_SPREADSHEET_ID = "";
 const PROP_SPREADSHEET_ID = "FEEDBACK_LOG_SPREADSHEET_ID";
 const PROP_NEXT_SEQ = "NEXT_FEEDBACK_SEQ";
 
@@ -38,6 +41,10 @@ const HEADERS = [
 function getOrCreateSpreadsheet_() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
+
+  if (TARGET_SPREADSHEET_ID && TARGET_SPREADSHEET_ID.trim().length > 0) {
+    return SpreadsheetApp.openById(TARGET_SPREADSHEET_ID.trim());
+  }
 
   const props = PropertiesService.getScriptProperties();
   const savedId = props.getProperty(PROP_SPREADSHEET_ID);

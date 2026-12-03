@@ -620,13 +620,23 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFeedbackCounter(ev.detail && ev.detail.lang);
     });
 
+    function getSheetsWebhookCandidates() {
+        const rawUrl = (window.ASHIANA_SHEETS_WEBHOOK_URL || '').trim();
+        if (!rawUrl) return [];
+        const publicVariant = rawUrl.replace(
+            /^https:\/\/script\.google\.com\/a\/macros\/[^/]+\/s\//i,
+            'https://script.google.com/macros/s/'
+        );
+        return publicVariant !== rawUrl ? [publicVariant, rawUrl] : [rawUrl];
+    }
+
     (async function syncFeedbackCounter() {
-        const sheetsUrl = (window.ASHIANA_SHEETS_WEBHOOK_URL || '').trim();
-        if (sheetsUrl) {
+        const candidates = getSheetsWebhookCandidates();
+        for (const candidateUrl of candidates) {
             try {
                 const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
                 const tid = ctrl ? window.setTimeout(() => ctrl.abort(), 3500) : null;
-                const resp = await fetch(sheetsUrl, {
+                const resp = await fetch(candidateUrl, {
                     method: 'GET',
                     redirect: 'follow',
                     ...(ctrl ? { signal: ctrl.signal } : {}),
@@ -640,7 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             } catch {
-                // Fallback cleanly to CountAPI / local counter
+                // Try next URL variant or fall back cleanly
             }
         }
 
@@ -999,35 +1009,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function logFeedbackToGoogleSheet(entry) {
-        const sheetsUrl = (window.ASHIANA_SHEETS_WEBHOOK_URL || '').trim();
+        const candidates = getSheetsWebhookCandidates();
         const fallbackSeq = generateFallbackFeedbackNumber();
         const fallbackRef = formatFeedbackReferenceNumber(fallbackSeq, entry.buildingRoom);
-        if (!sheetsUrl) {
+        if (!candidates.length) {
             return { feedbackNumber: fallbackSeq, referenceNumber: fallbackRef, logged: false };
         }
 
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timerId = controller ? window.setTimeout(() => controller.abort(), 7000) : null;
-        try {
-            const res = await fetch(sheetsUrl, {
-                method: 'POST',
-                redirect: 'follow',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(entry),
-                ...(controller ? { signal: controller.signal } : {}),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data.ok && data.referenceNumber && data.feedbackNumber) {
-                return {
-                    feedbackNumber: String(data.feedbackNumber),
-                    referenceNumber: String(data.referenceNumber),
-                    logged: true,
-                };
+        for (const candidateUrl of candidates) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timerId = controller ? window.setTimeout(() => controller.abort(), 7000) : null;
+            try {
+                const res = await fetch(candidateUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(entry),
+                    ...(controller ? { signal: controller.signal } : {}),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.ok && data.referenceNumber && data.feedbackNumber) {
+                    return {
+                        feedbackNumber: String(data.feedbackNumber),
+                        referenceNumber: String(data.referenceNumber),
+                        logged: true,
+                    };
+                }
+            } catch {
+                // Try fallback URL or local sequence
+            } finally {
+                if (timerId !== null) window.clearTimeout(timerId);
             }
-        } catch {
-            // Fall back cleanly so email delivery still proceeds
-        } finally {
-            if (timerId !== null) window.clearTimeout(timerId);
         }
         return { feedbackNumber: fallbackSeq, referenceNumber: fallbackRef, logged: false };
     }
