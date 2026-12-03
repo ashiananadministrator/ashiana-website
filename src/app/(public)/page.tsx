@@ -18,7 +18,7 @@ import { PublicInquiryForm } from "@/components/PublicInquiryForm";
 const OFFICIAL_CIRCULARS = [
   {
     title: "TriArch DS PMC Appointment Letter (27 Nov 2026)",
-    file: "/documents/PMC_Appointment_Letter.pdf",
+    file: "/documents/PMC_Appointment_Letter.pdf?v=20261203",
     tag: "PMC Letter",
   },
   {
@@ -272,12 +272,12 @@ export default async function PublicHomePage() {
                 PMC Appointed: TriArch DS (TriArch Design Studio)
               </h2>
               <p className="max-w-3xl text-sm text-slate-700">
-                Following presentations by Atul Patel Architect, Rajesh RC, and TriArch DS at Shri Siddhivinayak Mandir Hall, Sector 5, Airoli, members unanimously approved Resolutions 1, 2, and 3 appointing <strong>TriArch DS (M/s. TriArch Design Studio)</strong> as Project Management Consultant (PMC). The formal Letter of Appointment was issued on <strong>27 Nov 2026</strong>, authorizing execution of the Service Agreement and feasibility deliverables.
+                Following presentations by Atul Patel Architect, Rajesh RC, and TriArch DS at Shri Siddhivinayak Mandir Hall, Sector 5, Airoli, members unanimously approved Resolutions 1, 2, and 3 appointing <strong>TriArch DS (M/s. TriArch Design Studio)</strong> as Project Management Consultant (PMC). The formal Letter of Appointment (Ref. No. ASHIANA/PMC/006/2026-27) was issued on <strong>27 Nov 2026</strong>, authorizing execution of the Service Agreement and feasibility deliverables.
               </p>
             </div>
             <div className="flex flex-wrap shrink-0 items-center gap-2.5">
               <a
-                href="/documents/PMC_Appointment_Letter.pdf"
+                href="/documents/PMC_Appointment_Letter.pdf?v=20261203"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-amber-400"
@@ -418,7 +418,7 @@ export default async function PublicHomePage() {
                   <a href="/documents/2nd_SGBM_Minutes.pdf" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white">
                     Minutes (PDF)
                   </a>
-                  <a href="/documents/PMC_Appointment_Letter.pdf" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">
+                  <a href="/documents/PMC_Appointment_Letter.pdf?v=20261203" target="_blank" rel="noopener noreferrer" className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">
                     Appointment Letter
                   </a>
                   <a href="/documents/PMC_Evaluation_Comparative_Chart.jpg" target="_blank" rel="noopener noreferrer" className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800">
