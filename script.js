@@ -721,6 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await fetch(sheetsUrl, {
                 method: 'POST',
+                redirect: 'follow',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify(entry),
                 ...(controller ? { signal: controller.signal } : {}),

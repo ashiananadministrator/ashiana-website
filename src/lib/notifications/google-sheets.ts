@@ -82,6 +82,7 @@ export async function logFeedbackToGoogleSheet(
   try {
     const res = await fetchImpl(webhookUrl, {
       method: "POST",
+      redirect: "follow",
       headers: {
         "Content-Type": "text/plain;charset=utf-8",
       },
