@@ -115,8 +115,19 @@ function neutralizeFormulaCell_(value, allowLeadingPlusPhone) {
 }
 
 function doGet() {
+  var feedbackCount = 0;
+  try {
+    var sheet = getOrCreateLogSheet_();
+    feedbackCount = Math.max(0, sheet.getLastRow() - 1);
+  } catch (_) {
+    feedbackCount = 0;
+  }
   return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, service: "Ashiana Feedback Sheet Logger" })
+    JSON.stringify({
+      ok: true,
+      service: "Ashiana Feedback Sheet Logger",
+      feedbackCount: feedbackCount,
+    })
   ).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -182,6 +193,7 @@ function doPost(e) {
       JSON.stringify({
         ok: true,
         feedbackNumber: seqStr,
+        feedbackCount: Math.max(1, nextRow - 1),
         referenceNumber: referenceNumber,
         rowNumber: nextRow,
         spreadsheetUrl: sheet.getParent().getUrl(),

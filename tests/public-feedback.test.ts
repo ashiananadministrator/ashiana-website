@@ -2,11 +2,21 @@ import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { OPTIONS as feedbackOptionsHandler, POST as feedbackPostHandler } from "../src/app/api/feedback/route";
 import { getServerEnv } from "../src/lib/env";
-import { buildFeedbackEmailPayload, escapeHtml, sendCommitteeFeedbackEmail } from "../src/lib/notifications/email";
+import {
+  buildFeedbackEmailPayload,
+  buildSenderCopyEmailPayload,
+  escapeHtml,
+  sendCommitteeFeedbackEmail,
+} from "../src/lib/notifications/email";
 import {
   formatFeedbackReferenceNumber,
   logFeedbackToGoogleSheet,
 } from "../src/lib/notifications/google-sheets";
+import {
+  issueMobileVerifiedToken,
+  processMobileOtpAction,
+  verifyMobileVerifiedToken,
+} from "../src/lib/notifications/mobile-otp";
 import {
   processPublicFeedbackSubmission,
   resolveCorsOrigin,
@@ -163,6 +173,34 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     );
     expect(missingEmail.status).toBe(400);
 
+    const invalidMobile = await processPublicFeedbackSubmission(
+      {
+        name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "9999999999",
+        email: "rajesh@example.com",
+        message: "Valid feedback text",
+        consent: true,
+        turnstileToken: "valid_token_123",
+      },
+      { ipAddress: "10.0.0.7", origin: "https://ashianasociety.com" }
+    );
+    expect(invalidMobile.status).toBe(400);
+
+    const invalidEmail = await processPublicFeedbackSubmission(
+      {
+        name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "+91 9820000001",
+        email: "spammer@localhost",
+        message: "Valid feedback text",
+        consent: true,
+        turnstileToken: "valid_token_123",
+      },
+      { ipAddress: "10.0.0.8", origin: "https://ashianasociety.com" }
+    );
+    expect(invalidEmail.status).toBe(400);
+
     const honeypot = await processPublicFeedbackSubmission(
       {
         name: "Bot",
@@ -284,14 +322,14 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     expect(String(outcome.body.referenceNumber)).toMatch(/^FB-\d{4} \/ Bldg 3 - 302$/);
   });
 
-  it("sets Reply-To on Resend email ONLY when visitor supplies an email", async () => {
+  it("sets Reply-To on Resend committee email and sends a confirmation copy when visitor supplies an email", async () => {
     process.env.RESEND_API_KEY = "re_test_key";
     const mockFetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ id: "email_1" }),
     });
 
-    await sendCommitteeFeedbackEmail(
+    const resWithoutEmail = await sendCommitteeFeedbackEmail(
       {
         name: "Resident One",
         message: "Test without email",
@@ -299,20 +337,41 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
       },
       mockFetch as unknown as typeof fetch
     );
+    expect(resWithoutEmail.senderCopySent).toBe(false);
     const bodyWithoutEmail = JSON.parse(String(mockFetch.mock.calls[0]?.[1]?.body));
     expect(bodyWithoutEmail.reply_to).toBeUndefined();
 
-    await sendCommitteeFeedbackEmail(
+    const copyPayload = buildSenderCopyEmailPayload({
+      referenceNumber: "FB-0005 / Bldg 2 - 204",
+      name: "Resident Two",
+      flat: "Bldg 2 - 204",
+      mobile: "+919820000001",
+      email: "resident@example.com",
+      subject: "Water supply timing",
+      message: "Test with email",
+      timestampIst: "29 Nov 2026, 01:11 pm",
+    });
+    expect(copyPayload.subject).toBe("Copy of Your Feedback [FB-0005 / Bldg 2 - 204] — Ashiana CHS");
+    expect(copyPayload.text).toContain("FB-0005 / Bldg 2 - 204");
+
+    const resWithEmail = await sendCommitteeFeedbackEmail(
       {
+        referenceNumber: "FB-0005 / Bldg 2 - 204",
         name: "Resident Two",
         email: "resident@example.com",
+        subject: "Water supply timing",
         message: "Test with email",
         timestampIst: "29 Nov 2026, 01:11 pm",
       },
       mockFetch as unknown as typeof fetch
     );
+    expect(resWithEmail.senderCopySent).toBe(true);
     const bodyWithEmail = JSON.parse(String(mockFetch.mock.calls[1]?.[1]?.body));
     expect(bodyWithEmail.reply_to).toBe("resident@example.com");
+    const senderCopyEmail = JSON.parse(String(mockFetch.mock.calls[2]?.[1]?.body));
+    expect(senderCopyEmail.to).toEqual(["resident@example.com"]);
+    expect(senderCopyEmail.reply_to).toBe("committee@ashianasociety.com");
+    expect(senderCopyEmail.subject).toContain("FB-0005 / Bldg 2 - 204");
     delete process.env.RESEND_API_KEY;
   });
 
@@ -516,21 +575,155 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
           const json = (await okRes.json()) as {
             ok?: boolean;
             referenceNumber?: string;
-            channels?: { email?: { sent?: boolean }; whatsapp?: { sent?: boolean } };
+            senderCopySent?: boolean;
+            channels?: { email?: { sent?: boolean; senderCopySent?: boolean }; whatsapp?: { sent?: boolean } };
           };
           expect(okRes.status).toBe(200);
           expect(okRes.headers.get("Access-Control-Allow-Origin")).toBe("https://ashianasociety.com");
           expect(json.ok).toBe(true);
           expect(json.referenceNumber).toMatch(/^FB-\d{4} \/ AL-6\/3\/16$/);
+          expect(json.senderCopySent).toBe(true);
           expect(json.channels?.email?.sent).toBe(true);
+          expect(json.channels?.email?.senderCopySent).toBe(true);
           expect(json.channels?.whatsapp?.sent).toBe(true);
-          const resendPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body)) as { subject?: string };
-          expect(resendPayload.subject).toBe(`[${json.referenceNumber}] Redevelopment query from AL-6/3/16`);
+          const jsonBodies = fetchSpy.mock.calls.map((c) => JSON.parse(String(c?.[1]?.body)) as { to?: string[]; subject?: string });
+          const committeeMail = jsonBodies.find((b) => Array.isArray(b.to) && b.to.includes("committee@ashianasociety.com"));
+          const senderCopyMail = jsonBodies.find((b) => Array.isArray(b.to) && b.to.includes("suhas@example.com"));
+          expect(committeeMail?.subject).toBe(`[${json.referenceNumber}] Redevelopment query from AL-6/3/16`);
+          expect(senderCopyMail?.subject).toBe(`Copy of Your Feedback [${json.referenceNumber}] — Ashiana CHS`);
         } finally {
           fetchSpy.mockRestore();
         }
       }
     );
+  });
+
+  it("enforces SMS OTP verification flow and blocks unverified or phone-mismatched submissions", async () => {
+    let sentOtp = "";
+    const reqRes = await processMobileOtpAction(
+      {
+        action: "REQUEST",
+        mobile: "9820000405",
+        turnstileToken: "ashiana_otp_precheck",
+        websiteUrl: "",
+      },
+      { ipAddress: "198.51.100.210" },
+      {
+        providerOverride: "twofactor",
+        botVerifier: async () => ({ ok: true }),
+        smsDispatcher: async (_provider, phoneE164, otpCode) => {
+          expect(phoneE164).toBe("+919820000405");
+          sentOtp = otpCode ?? "";
+          return { ok: true, provider: "twofactor" };
+        },
+      }
+    );
+    expect(reqRes.status).toBe(200);
+    expect(sentOtp).toMatch(/^\d{6}$/);
+    const challengeToken = String(reqRes.body.challengeToken);
+
+    const wrongOtpRes = await processMobileOtpAction(
+      {
+        action: "VERIFY",
+        mobile: "+91 98200 00405",
+        code: sentOtp === "000000" ? "111111" : "000000",
+        challengeToken,
+      },
+      { ipAddress: "198.51.100.210" }
+    );
+    expect(wrongOtpRes.status).toBe(401);
+
+    const verifyRes = await processMobileOtpAction(
+      {
+        action: "VERIFY",
+        mobile: "+91 98200 00405",
+        code: sentOtp,
+        challengeToken,
+      },
+      { ipAddress: "198.51.100.210" }
+    );
+    expect(verifyRes.status).toBe(200);
+    const verifiedToken = String(verifyRes.body.mobileVerificationToken);
+    expect(verifyMobileVerifiedToken(verifiedToken, "9820000405").ok).toBe(true);
+    expect(verifyMobileVerifiedToken(verifiedToken, "9820000999").ok).toBe(false);
+
+    // Reject missing OTP token when requireMobileOtp is enabled
+    const missingTokenOutcome = await processPublicFeedbackSubmission(
+      {
+        name: "Vikram Joshi",
+        flat: "AL-6 / Bldg 1 - 104",
+        mobile: "9820000405",
+        email: "vikram@example.com",
+        subject: "Lift check",
+        message: "Please inspect Bldg 1 lift.",
+        consent: true,
+        turnstileToken: "valid_turnstile_tok",
+      },
+      { ipAddress: "198.51.100.211", origin: "https://ashianasociety.com" },
+      {
+        requireMobileOtp: true,
+        botVerifier: async () => ({ ok: true }),
+      }
+    );
+    expect(missingTokenOutcome.status).toBe(400);
+    expect(missingTokenOutcome.body.code).toBe("MOBILE_OTP_REQUIRED");
+
+    // Reject mismatched phone number with another phone's OTP token
+    const otherPhoneToken = issueMobileVerifiedToken("+919820000999");
+    const mismatchOutcome = await processPublicFeedbackSubmission(
+      {
+        name: "Vikram Joshi",
+        flat: "AL-6 / Bldg 1 - 104",
+        mobile: "9820000405",
+        email: "vikram@example.com",
+        subject: "Lift check",
+        message: "Please inspect Bldg 1 lift.",
+        consent: true,
+        turnstileToken: "valid_turnstile_tok",
+        mobileVerificationToken: otherPhoneToken,
+      },
+      { ipAddress: "198.51.100.212", origin: "https://ashianasociety.com" },
+      {
+        requireMobileOtp: true,
+        botVerifier: async () => ({ ok: true }),
+      }
+    );
+    expect(mismatchOutcome.status).toBe(401);
+    expect(mismatchOutcome.body.code).toBe("MOBILE_OTP_PHONE_MISMATCH");
+
+    // Accept submission when verified OTP token matches phone + propagate feedbackCount from Sheet
+    const okOutcome = await processPublicFeedbackSubmission(
+      {
+        name: "Vikram Joshi",
+        flat: "AL-6 / Bldg 1 - 104",
+        mobile: "9820000405",
+        email: "vikram@example.com",
+        subject: "Lift check",
+        message: "Please inspect Bldg 1 lift.",
+        consent: true,
+        turnstileToken: "valid_turnstile_tok",
+        mobileVerificationToken: verifiedToken,
+      },
+      { ipAddress: "198.51.100.213", origin: "https://ashianasociety.com" },
+      {
+        requireMobileOtp: true,
+        botVerifier: async () => ({ ok: true }),
+        sheetsLogger: async () => ({
+          ok: true,
+          provider: "apps-script",
+          feedbackNumber: "0015",
+          referenceNumber: "FB-0015 / AL-6 / Bldg 1 - 104",
+          loggedToSheet: true,
+        }),
+        emailSender: async () => ({ ok: true, provider: "resend", messageId: "m1", senderCopySent: true }),
+        whatsappNotifier: { async send() { return { ok: true, provider: "cloud", deliveredCount: 1 }; } },
+        retryDelayMs: 1,
+      }
+    );
+    expect(okOutcome.status).toBe(200);
+    expect(okOutcome.body.referenceNumber).toBe("FB-0015 / AL-6 / Bldg 1 - 104");
+    expect(okOutcome.body.feedbackCount).toBe(15);
+    expect(okOutcome.body.senderCopySent).toBe(true);
   });
 
   it("formats 4-digit feedback reference numbers and logs sequential entries to Google Sheets webhook", async () => {

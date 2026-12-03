@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getServerEnv } from "@/lib/env";
+export { isValidPublicEmail, normalizeIndianPhoneE164 } from "@/lib/security/contact-validation";
 
 const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, keylen: 64 };
 
@@ -169,21 +170,7 @@ export function verifyTotpCode(secretBase32: string, token: string, windowSteps 
 }
 
 // ==============================================================================
-// PII Masking & Export Neutralization
-// ==============================================================================
-export function normalizeIndianPhoneE164(input: string): string | null {
-  const digits = input.replace(/\D/g, "");
-  if (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) {
-    return `+91${digits}`;
-  }
-  if (digits.length === 12 && digits.startsWith("91") && /^91[6-9]\d{9}$/.test(digits)) {
-    return `+${digits}`;
-  }
-  if (digits.length >= 10 && digits.length <= 15) {
-    return `+${digits}`;
-  }
-  return null;
-}
+// PII Masking & Export Neutralization (phone & email validators re-exported above)
 
 export function maskPhoneNumber(phone: string): string {
   const clean = phone.trim();

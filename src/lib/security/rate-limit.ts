@@ -18,6 +18,9 @@ export const RATE_LIMIT_POLICIES = {
   FEEDBACK_DAILY: { name: "feedback_daily", limit: 10, windowMs: 24 * 60 * 60 * 1000 },
   PUBLIC_FEEDBACK_HOURLY: { name: "public_feedback_hourly", limit: 3, windowMs: 60 * 60 * 1000 },
   PUBLIC_FEEDBACK_COOLDOWN: { name: "public_feedback_cooldown", limit: 1, windowMs: 30 * 1000 },
+  MOBILE_OTP_REQUEST: { name: "mobile_otp_request", limit: 3, windowMs: 15 * 60 * 1000 },
+  MOBILE_OTP_COOLDOWN: { name: "mobile_otp_cooldown", limit: 1, windowMs: 30 * 1000 },
+  MOBILE_OTP_VERIFY: { name: "mobile_otp_verify", limit: 5, windowMs: 15 * 60 * 1000 },
   API_GENERAL: { name: "api_general", limit: 120, windowMs: 60 * 1000 },
 } as const satisfies Record<string, RateLimitPolicy>;
 

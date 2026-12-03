@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Re-render visitor counters with localized digits
         if (typeof updateVisitorCountersDisplay === 'function') {
             updateVisitorCountersDisplay(lang);
+            window.dispatchEvent(new CustomEvent('ashiana:langchange', { detail: { lang } }));
         }
 
         // Re-run search/filter in case of language changes affecting titles
@@ -172,8 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('footerVisitorCountValue')
     ].filter(Boolean);
 
-    function formatNumberForLang(num, lang) {
-        const val = parseInt(num, 10) || BASELINE_VISITORS;
+    function formatNumberForLang(num, lang, fallback = BASELINE_VISITORS) {
+        const parsed = parseInt(num, 10);
+        const val = !Number.isNaN(parsed) && parsed >= 0 ? parsed : fallback;
         const formatted = val.toLocaleString('en-IN');
         if (lang === 'mr') {
             const devanagariDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
@@ -181,6 +183,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return formatted;
     }
+
+    window.ashianaFormatLocalizedNumber = formatNumberForLang;
 
     function updateVisitorCountersDisplay(lang) {
         const activeLang = lang || currentLang || localStorage.getItem('ashiana_lang') || 'en';
@@ -578,9 +582,295 @@ document.addEventListener('DOMContentLoaded', () => {
     const submitBtn = document.getElementById('fbSubmitBtn');
     const submitLabel = document.getElementById('fbSubmitLabel');
     const toastEl = document.getElementById('fbFormToast');
+    const feedbackCountValueEl = document.getElementById('feedbackCountValue');
+    const otpSendBtn = document.getElementById('fbOtpSendBtn');
+    const otpGroupEl = document.getElementById('fbOtpGroup');
+    const otpCodeEl = document.getElementById('fbOtpCode');
+    const otpVerifyBtn = document.getElementById('fbOtpVerifyBtn');
+    const otpVerifiedBadgeEl = document.getElementById('fbOtpVerifiedBadge');
 
     let turnstileToken = '';
     const siteKey = window.ASHIANA_TURNSTILE_SITE_KEY || '';
+    const FEEDBACK_COUNT_KEY = 'ashiana_feedback_count';
+    let currentFeedbackCount = Math.max(0, parseInt(localStorage.getItem(FEEDBACK_COUNT_KEY) || '0', 10) || 0);
+
+    function renderFeedbackCounter(langOverride) {
+        if (!feedbackCountValueEl) return;
+        const lang = langOverride || localStorage.getItem('ashiana_lang') || 'en';
+        const formatted = window.ashianaFormatLocalizedNumber
+            ? window.ashianaFormatLocalizedNumber(currentFeedbackCount, lang, 0)
+            : String(currentFeedbackCount);
+        feedbackCountValueEl.textContent = formatted;
+        const counterWrap = document.getElementById('feedbackCounter');
+        if (counterWrap) {
+            counterWrap.setAttribute('title', `Total Feedbacks Received: ${formatted}`);
+        }
+    }
+
+    function setFeedbackCounterValue(nextVal) {
+        const num = parseInt(nextVal, 10);
+        if (Number.isNaN(num) || num < 0) return;
+        currentFeedbackCount = Math.max(currentFeedbackCount, num);
+        localStorage.setItem(FEEDBACK_COUNT_KEY, String(currentFeedbackCount));
+        renderFeedbackCounter();
+    }
+
+    renderFeedbackCounter();
+    window.addEventListener('ashiana:langchange', (ev) => {
+        renderFeedbackCounter(ev.detail && ev.detail.lang);
+    });
+
+    (async function syncFeedbackCounter() {
+        const sheetsUrl = (window.ASHIANA_SHEETS_WEBHOOK_URL || '').trim();
+        if (sheetsUrl) {
+            try {
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const tid = ctrl ? window.setTimeout(() => ctrl.abort(), 3500) : null;
+                const resp = await fetch(sheetsUrl, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    ...(ctrl ? { signal: ctrl.signal } : {}),
+                });
+                if (tid !== null) window.clearTimeout(tid);
+                if (resp.ok) {
+                    const data = await resp.json().catch(() => null);
+                    if (data && typeof data.feedbackCount === 'number') {
+                        setFeedbackCounterValue(data.feedbackCount);
+                        return;
+                    }
+                }
+            } catch {
+                // Fallback cleanly to CountAPI / local counter
+            }
+        }
+
+        try {
+            const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const tid = ctrl ? window.setTimeout(() => ctrl.abort(), 3500) : null;
+            const resp = await fetch('https://countapi.mileshilliard.com/api/v1/get/ashiana_society_feedback_counter', {
+                ...(ctrl ? { signal: ctrl.signal } : {}),
+            });
+            if (tid !== null) window.clearTimeout(tid);
+            if (resp.ok) {
+                const data = await resp.json().catch(() => null);
+                if (data && typeof data.value === 'number') {
+                    setFeedbackCounterValue(data.value);
+                }
+            }
+        } catch {
+            // Preserve local fallback count gracefully
+        }
+    })();
+
+    async function bumpCloudFeedbackCounter(knownCount) {
+        if (typeof knownCount === 'number' && knownCount >= 0) {
+            setFeedbackCounterValue(knownCount);
+        } else {
+            setFeedbackCounterValue(currentFeedbackCount + 1);
+        }
+        try {
+            const resp = await fetch('https://countapi.mileshilliard.com/api/v1/hit/ashiana_society_feedback_counter');
+            if (resp.ok) {
+                const data = await resp.json().catch(() => null);
+                if (data && typeof data.value === 'number') {
+                    setFeedbackCounterValue(data.value);
+                }
+            }
+        } catch {
+            // Non-blocking telemetry sync
+        }
+    }
+
+    function normalizeFeedbackMobile(raw) {
+        const trimmed = String(raw || '').trim();
+        const digits = trimmed.replace(/\D/g, '');
+        if (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) {
+            return /^(\d)\1{9}$/.test(digits) ? null : `+91${digits}`;
+        }
+        if (digits.length === 11 && /^0[6-9]\d{9}$/.test(digits)) {
+            const local = digits.slice(1);
+            return /^(\d)\1{9}$/.test(local) ? null : `+91${local}`;
+        }
+        if (digits.length === 12 && /^91[6-9]\d{9}$/.test(digits)) {
+            const local = digits.slice(2);
+            return /^(\d)\1{9}$/.test(local) ? null : `+${digits}`;
+        }
+        if ((trimmed.startsWith('+91') || digits.startsWith('91')) && digits.length === 12) {
+            return null;
+        }
+        if (trimmed.startsWith('+') && digits.length >= 10 && digits.length <= 15 && /^[1-9]/.test(digits)) {
+            return /^(\d)\1+$/.test(digits) ? null : `+${digits}`;
+        }
+        return null;
+    }
+
+    function isValidFeedbackEmail(raw) {
+        const trimmed = String(raw || '').trim().toLowerCase();
+        if (trimmed.length < 5 || trimmed.length > 160 || /\s/.test(trimmed)) return false;
+        const parts = trimmed.split('@');
+        if (parts.length !== 2) return false;
+        const local = parts[0];
+        const domain = parts[1];
+        if (!local || !domain || local.length > 64 || domain.length > 253) return false;
+        if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+        if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local)) return false;
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain)) return false;
+        const tld = domain.split('.').pop() || '';
+        return /^[a-z]{2,24}$/i.test(tld);
+    }
+
+    const customFeedbackApi = (window.ASHIANA_FEEDBACK_API_URL || '').trim();
+    const configuredOtpEndpoint = (
+        window.ASHIANA_OTP_API_URL ||
+        (customFeedbackApi ? `${customFeedbackApi.replace(/\/+$/, '')}/otp` : '')
+    ).trim();
+    let otpRequiredOnServer = false;
+    let otpChallengeToken = '';
+    let mobileVerificationToken = '';
+    let verifiedPhoneNormalized = '';
+    let otpCooldownTimer = null;
+
+    function resetOtpVerificationState() {
+        otpChallengeToken = '';
+        mobileVerificationToken = '';
+        verifiedPhoneNormalized = '';
+        if (otpCodeEl) otpCodeEl.value = '';
+        if (otpVerifiedBadgeEl) otpVerifiedBadgeEl.style.display = 'none';
+    }
+
+    if (mobileEl) {
+        mobileEl.addEventListener('input', () => {
+            const currentNorm = normalizeFeedbackMobile(mobileEl.value);
+            if (verifiedPhoneNormalized && currentNorm !== verifiedPhoneNormalized) {
+                resetOtpVerificationState();
+                if (otpGroupEl) otpGroupEl.style.display = 'none';
+            }
+        });
+    }
+
+    if (configuredOtpEndpoint) {
+        (async function checkOtpEndpointCapability() {
+            try {
+                const res = await fetch(configuredOtpEndpoint, { method: 'GET' });
+                const data = await res.json().catch(() => null);
+                if (res.ok && data && data.ok && data.otpRequired) {
+                    otpRequiredOnServer = true;
+                    if (otpSendBtn) otpSendBtn.style.display = 'inline-flex';
+                }
+            } catch {
+                otpRequiredOnServer = false;
+            }
+        })();
+    }
+
+    if (otpSendBtn) {
+        otpSendBtn.addEventListener('click', async () => {
+            if (toastEl) toastEl.style.display = 'none';
+            const normalizedPhone = normalizeFeedbackMobile(mobileEl?.value || '');
+            if (!normalizedPhone) {
+                showToast('error', 'Please enter a valid 10-digit Indian or E.164 mobile number before sending OTP.');
+                mobileEl?.focus();
+                return;
+            }
+            const resolvedCaptcha = siteKey
+                ? turnstileToken
+                : (humanCheckEl?.checked ? 'ashiana_turnstile_fallback_ok' : '');
+
+            otpSendBtn.disabled = true;
+            const prevLabel = otpSendBtn.textContent;
+            otpSendBtn.textContent = 'Sending...';
+            try {
+                const res = await fetch(configuredOtpEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        action: 'REQUEST',
+                        mobile: normalizedPhone,
+                        turnstileToken: resolvedCaptcha || 'ashiana_otp_precheck',
+                        websiteUrl: honeypotEl?.value || '',
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok || !data.challengeToken) {
+                    showToast('error', data.error || 'Unable to send SMS OTP right now.');
+                    otpSendBtn.disabled = false;
+                    otpSendBtn.textContent = prevLabel;
+                    return;
+                }
+                otpChallengeToken = String(data.challengeToken);
+                if (otpGroupEl) otpGroupEl.style.display = 'flex';
+                otpCodeEl?.focus();
+                showToast('info', data.message || '6-digit SMS OTP sent to your mobile number.');
+
+                let secondsLeft = 30;
+                if (otpCooldownTimer) window.clearInterval(otpCooldownTimer);
+                otpSendBtn.textContent = `Resend (${secondsLeft}s)`;
+                otpCooldownTimer = window.setInterval(() => {
+                    secondsLeft -= 1;
+                    if (secondsLeft <= 0) {
+                        window.clearInterval(otpCooldownTimer);
+                        otpCooldownTimer = null;
+                        otpSendBtn.disabled = false;
+                        otpSendBtn.textContent = 'Resend OTP';
+                    } else {
+                        otpSendBtn.textContent = `Resend (${secondsLeft}s)`;
+                    }
+                }, 1000);
+            } catch {
+                showToast('error', 'Network error while requesting SMS OTP.');
+                otpSendBtn.disabled = false;
+                otpSendBtn.textContent = prevLabel;
+            }
+        });
+    }
+
+    if (otpVerifyBtn) {
+        otpVerifyBtn.addEventListener('click', async () => {
+            if (toastEl) toastEl.style.display = 'none';
+            const normalizedPhone = normalizeFeedbackMobile(mobileEl?.value || '');
+            const code = (otpCodeEl?.value || '').trim();
+            if (!normalizedPhone || !otpChallengeToken) {
+                showToast('error', 'Please click Send OTP first.');
+                return;
+            }
+            if (!/^\d{6}$/.test(code)) {
+                showToast('error', 'Please enter the 6-digit OTP sent to your phone.');
+                otpCodeEl?.focus();
+                return;
+            }
+
+            otpVerifyBtn.disabled = true;
+            const prevLabel = otpVerifyBtn.textContent;
+            otpVerifyBtn.textContent = 'Verifying...';
+            try {
+                const res = await fetch(configuredOtpEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({
+                        action: 'VERIFY',
+                        mobile: normalizedPhone,
+                        code,
+                        challengeToken: otpChallengeToken,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok || !data.mobileVerificationToken) {
+                    showToast('error', data.error || 'Invalid OTP code. Please try again.');
+                    return;
+                }
+                mobileVerificationToken = String(data.mobileVerificationToken);
+                verifiedPhoneNormalized = normalizedPhone;
+                if (otpGroupEl) otpGroupEl.style.display = 'none';
+                if (otpVerifiedBadgeEl) otpVerifiedBadgeEl.style.display = 'inline-flex';
+                showToast('success', 'Mobile number verified! You can now send your feedback.');
+            } catch {
+                showToast('error', 'Network error while verifying OTP.');
+            } finally {
+                otpVerifyBtn.disabled = false;
+                otpVerifyBtn.textContent = prevLabel;
+            }
+        });
+    }
 
     if (siteKey && turnstileWidgetEl) {
         if (captchaFallbackEl) captchaFallbackEl.style.display = 'none';
@@ -765,14 +1055,21 @@ document.addEventListener('DOMContentLoaded', () => {
             flatEl?.focus();
             return;
         }
-        if (!mobile || !/^[+\d\s()-]{7,20}$/.test(mobile) || mobile.replace(/\D/g, '').length < 7) {
-            showToast('error', 'Please enter a valid mandatory mobile number (e.g. +91 98XXXXXXXX).');
+        const normalizedMobile = normalizeFeedbackMobile(mobile);
+        if (!normalizedMobile) {
+            showToast('error', 'Please enter a valid mandatory 10-digit Indian or E.164 mobile number (e.g. +91 98XXXXXXXX).');
             mobileEl?.focus();
             return;
         }
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showToast('error', 'Please enter a valid mandatory email address.');
+        const normalizedEmail = email.toLowerCase();
+        if (!isValidFeedbackEmail(normalizedEmail)) {
+            showToast('error', 'Please enter a valid mandatory email address (e.g. name@example.com).');
             emailEl?.focus();
+            return;
+        }
+        if (otpRequiredOnServer && (!mobileVerificationToken || verifiedPhoneNormalized !== normalizedMobile)) {
+            showToast('error', 'Please verify your mobile number using the SMS OTP before submitting feedback.');
+            if (otpSendBtn) otpSendBtn.focus();
             return;
         }
         if (subject.length < 3 || subject.length > 140) {
@@ -829,8 +1126,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 name,
                 buildingRoom: flat,
                 flat,
-                mobile,
-                email,
+                mobile: normalizedMobile,
+                email: normalizedEmail,
                 subject,
                 message,
                 timestampIst,
@@ -844,8 +1141,9 @@ document.addEventListener('DOMContentLoaded', () => {
                   Feedback_Number: sheetInfo.feedbackNumber,
                   Name: name,
                   Building_Number_Room_Number: flat,
-                  Mobile: mobile,
-                  email,
+                  Mobile: normalizedMobile,
+                  email: normalizedEmail,
+                  _cc: normalizedEmail,
                   Subject: subject,
                   Submitted_IST: timestampIst,
                   Message: message,
@@ -857,12 +1155,13 @@ document.addEventListener('DOMContentLoaded', () => {
             : {
                   name,
                   flat,
-                  mobile,
-                  email,
+                  mobile: normalizedMobile,
+                  email: normalizedEmail,
                   subject,
                   message,
                   consent: true,
                   turnstileToken: resolvedCaptcha,
+                  ...(mobileVerificationToken ? { mobileVerificationToken } : {}),
                   websiteUrl,
               };
 
@@ -901,13 +1200,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 : (data.referenceNumber ||
                     formatFeedbackReferenceNumber(generateFallbackFeedbackNumber(), flat));
 
+            const knownCount = isFormSubmit && sheetInfo && sheetInfo.logged
+                ? parseInt(sheetInfo.feedbackNumber, 10)
+                : (typeof data.feedbackCount === 'number' ? data.feedbackCount : undefined);
+            bumpCloudFeedbackCounter(knownCount);
+
             showToast(
                 'success',
-                (!isFormSubmit && data.message) ||
-                    'Thank you! Your feedback has been sent automatically to committee@ashianasociety.com. Please save your reference number below.',
+                (!isFormSubmit && data.message
+                    ? `${data.message}${data.senderCopySent ? ` A copy has been sent to ${normalizedEmail}.` : ''}`
+                    : `Thank you! Your feedback has been sent to committee@ashianasociety.com and a copy has been sent to ${normalizedEmail}. Please save your reference number below.`),
                 finalRefNumber
             );
             form.reset();
+            resetOtpVerificationState();
+            if (otpGroupEl) otpGroupEl.style.display = 'none';
             if (charCounterEl) charCounterEl.textContent = '0 / 1000';
             turnstileToken = '';
             if (siteKey && window.turnstile && turnstileWidgetEl) {

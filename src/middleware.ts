@@ -21,7 +21,7 @@ function buildCspHeader(nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' https://challenges.cloudflare.com",
+    "connect-src 'self' https://challenges.cloudflare.com https://countapi.mileshilliard.com",
     "frame-src https://challenges.cloudflare.com https://www.google.com",
     "frame-ancestors 'none'",
     "object-src 'none'",

@@ -2,6 +2,10 @@ import { z } from "zod";
 import { sendCommitteeFeedbackEmail, type EmailSendResult } from "@/lib/notifications/email";
 import { logFeedbackToGoogleSheet } from "@/lib/notifications/google-sheets";
 import {
+  isFeedbackMobileOtpRequired,
+  verifyMobileVerifiedToken,
+} from "@/lib/notifications/mobile-otp";
+import {
   createWhatsAppNotifier,
   formatCommitteeFeedbackWhatsAppText,
   formatIstTimestamp,
@@ -9,6 +13,7 @@ import {
   type WhatsAppNotifier,
   type WhatsAppSendResult,
 } from "@/lib/notifications/whatsapp";
+import { isValidPublicEmail, normalizeIndianPhoneE164 } from "@/lib/security/crypto";
 import { checkRateLimit, RATE_LIMIT_POLICIES } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
 import { verifyPublicBotProtection } from "@/lib/security/turnstile";
@@ -83,7 +88,7 @@ export function resolveCorsOrigin(
 export function buildCorsHeaders(allowedOrigin: string): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": allowedOrigin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "600",
     Vary: "Origin",
@@ -97,24 +102,25 @@ export const publicFeedbackSchema = z
     mobile: z
       .string()
       .trim()
-      .min(7, "Mobile number is required.")
+      .min(10, "Please enter a valid 10-digit Indian or E.164 mobile number.")
       .max(20)
       .refine(
-        (v) => /^[+\d\s()-]{7,20}$/.test(v) && v.replace(/\D/g, "").length >= 7,
-        "Mobile number contains invalid characters."
+        (v) => normalizeIndianPhoneE164(v) !== null,
+        "Please enter a valid 10-digit Indian or E.164 mobile number."
       ),
     email: z
       .string()
       .trim()
-      .min(1, "Email address is required.")
+      .min(5, "Please enter a valid email address.")
       .max(160)
-      .email("Invalid email address."),
+      .refine((v) => isValidPublicEmail(v), "Invalid email address."),
     subject: z.string().trim().max(140).optional().default(""),
     message: z.string().trim().min(5, "Message must be at least 5 characters.").max(1000),
     consent: z.literal(true, {
       errorMap: () => ({ message: "Consent is required to share feedback with the Managing Committee." }),
     }),
     turnstileToken: z.string().trim().min(1, "Captcha verification is required.").max(4096),
+    mobileVerificationToken: z.string().trim().max(2048).optional().default(""),
     websiteUrl: z.string().max(200).optional().default(""), // Honeypot
   })
   .strict();
@@ -125,6 +131,7 @@ export interface PublicFeedbackDeps {
   sheetsLogger?: typeof logFeedbackToGoogleSheet;
   botVerifier?: typeof verifyPublicBotProtection;
   rateLimiter?: typeof checkRateLimit;
+  requireMobileOtp?: boolean;
   retryDelayMs?: number;
 }
 
@@ -207,17 +214,43 @@ export async function processPublicFeedbackSubmission(
   // Sanitize all fields (strip HTML & control characters)
   const cleanName = sanitizePlainText(input.name);
   const cleanFlat = sanitizePlainText(input.flat);
-  const cleanMobile = sanitizePlainText(input.mobile);
-  const cleanEmail = sanitizePlainText(input.email);
+  const normalizedPhone = normalizeIndianPhoneE164(sanitizePlainText(input.mobile));
+  const cleanMobile = normalizedPhone ?? sanitizePlainText(input.mobile);
+  const cleanEmail = sanitizePlainText(input.email).toLowerCase();
   const cleanSubject = sanitizePlainText(input.subject);
   const cleanMessage = sanitizePlainText(input.message);
 
-  if (cleanName.length < 2 || cleanFlat.length < 2 || cleanMessage.length < 5) {
+  if (
+    cleanName.length < 2 ||
+    cleanFlat.length < 2 ||
+    !normalizedPhone ||
+    !isValidPublicEmail(cleanEmail) ||
+    cleanMessage.length < 5
+  ) {
     return {
       status: 400,
       headers: corsHeaders,
-      body: { ok: false, error: "Name, Building/Room number, or message is invalid after sanitization." },
+      body: { ok: false, error: "Name, Building/Room number, mobile, email, or message is invalid." },
     };
+  }
+
+  const otpRequired = deps.requireMobileOtp ?? isFeedbackMobileOtpRequired();
+  if (otpRequired || input.mobileVerificationToken.trim().length > 0) {
+    const otpCheck = verifyMobileVerifiedToken(input.mobileVerificationToken, cleanMobile);
+    if (!otpCheck.ok) {
+      return {
+        status: otpCheck.errorCode === "MOBILE_OTP_REQUIRED" ? 400 : 401,
+        headers: corsHeaders,
+        body: {
+          ok: false,
+          code: otpCheck.errorCode ?? "MOBILE_OTP_REQUIRED",
+          error:
+            otpCheck.errorCode === "MOBILE_OTP_PHONE_MISMATCH"
+              ? "Verified OTP does not match the mobile number entered. Please verify again."
+              : "Please verify your mobile number with SMS OTP before sending feedback.",
+        },
+      };
+    }
   }
 
   const timestampIst = formatIstTimestamp();
@@ -314,6 +347,10 @@ export async function processPublicFeedbackSubmission(
       ok: true,
       referenceNumber,
       feedbackNumber,
+      ...(sheetResult.loggedToSheet
+        ? { feedbackCount: Number.parseInt(feedbackNumber, 10) || undefined }
+        : {}),
+      senderCopySent: Boolean(emailResult.senderCopySent),
       message:
         emailResult.ok && whatsappResult.ok
           ? "Thank you! Your feedback has been emailed and forwarded to the Managing Committee on WhatsApp."
@@ -323,7 +360,11 @@ export async function processPublicFeedbackSubmission(
               : "Your feedback was emailed to the Managing Committee (WhatsApp delivery delayed)."
             : "Your feedback was forwarded to the Managing Committee on WhatsApp (email delivery delayed).",
       channels: {
-        email: { sent: emailResult.ok, provider: emailResult.provider },
+        email: {
+          sent: emailResult.ok,
+          provider: emailResult.provider,
+          senderCopySent: Boolean(emailResult.senderCopySent),
+        },
         whatsapp: { sent: whatsappResult.ok, provider: whatsappResult.provider },
         sheets: { logged: sheetResult.loggedToSheet, provider: sheetResult.provider },
       },

@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261203b">
+    <link rel="stylesheet" href="style.css?v=20261203d">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -1441,7 +1441,13 @@
 
                 <!-- Feedback & Committee WhatsApp/Email Form Panel -->
                 <div class="contact-form-panel" id="contactFormPanel">
-                    <h3 data-i18n="feedback_form_title">Send Feedback to Committee</h3>
+                    <div class="feedback-panel-header">
+                        <h3 data-i18n="feedback_form_title">Send Feedback to Committee</h3>
+                        <div class="feedback-counter" id="feedbackCounter" title="Total Feedbacks Received">
+                            <i class="fas fa-comments" aria-hidden="true"></i>
+                            <span><span data-i18n="feedbacks_label">Feedbacks Received:</span> <strong id="feedbackCountValue">0</strong></span>
+                        </div>
+                    </div>
                     <p class="contact-form-subtitle" data-i18n="feedback_form_desc">
                         Share suggestions, redevelopment questions, or society feedback directly with the Managing Committee.
                     </p>
@@ -1467,7 +1473,17 @@
                         <div class="form-row-2">
                             <div class="form-group">
                                 <label for="fbMobile"><span data-i18n="fb_label_mobile">Mobile</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
-                                <input type="tel" id="fbMobile" name="mobile" class="form-control" required minlength="7" maxlength="20" placeholder="+91 98XXXXXXXX" autocomplete="tel">
+                                <div class="mobile-input-wrap">
+                                    <input type="tel" id="fbMobile" name="mobile" class="form-control" required minlength="10" maxlength="20" placeholder="+91 98XXXXXXXX" autocomplete="tel">
+                                    <button type="button" id="fbOtpSendBtn" class="btn-otp-action" style="display:none;">Send OTP</button>
+                                </div>
+                                <div id="fbOtpGroup" class="otp-verify-box" style="display:none;">
+                                    <input type="text" id="fbOtpCode" class="form-control otp-code-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="6-digit SMS OTP" autocomplete="one-time-code">
+                                    <button type="button" id="fbOtpVerifyBtn" class="btn-otp-verify">Verify OTP</button>
+                                </div>
+                                <div id="fbOtpVerifiedBadge" class="otp-verified-badge" style="display:none;">
+                                    <i class="fas fa-check-circle" aria-hidden="true"></i> <span>Mobile Verified via OTP</span>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="fbEmail"><span data-i18n="fb_label_email">Email</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
@@ -1620,15 +1636,16 @@
         <i class="fas fa-chevron-up"></i>
     </button>
 
-    <!-- Feedback Backend, Google Sheets Log & Turnstile Configuration -->
+    <!-- Feedback Backend, OTP API, Google Sheets Log & Turnstile Configuration -->
     <script>
         window.ASHIANA_FEEDBACK_API_URL = window.ASHIANA_FEEDBACK_API_URL || '';
+        window.ASHIANA_OTP_API_URL = window.ASHIANA_OTP_API_URL || '';
         window.ASHIANA_SHEETS_WEBHOOK_URL = window.ASHIANA_SHEETS_WEBHOOK_URL || 'https://script.google.com/a/macros/ashianasociety.com/s/AKfycbzEj0oq0ozS7ngMYoIVan3RHdUfM_FpPBkCXgcuh07e42b0ou0AHp7rCMpfJHpBjHAs/exec';
         window.ASHIANA_TURNSTILE_SITE_KEY = window.ASHIANA_TURNSTILE_SITE_KEY || '';
     </script>
 
     <!-- Scripts -->
-    <script src="translations.js?v=20261203b"></script>
-    <script src="script.js?v=20261203c"></script>
+    <script src="translations.js?v=20261203d"></script>
+    <script src="script.js?v=20261203d"></script>
 </body>
 </html>
