@@ -4,6 +4,10 @@ import { OPTIONS as feedbackOptionsHandler, POST as feedbackPostHandler } from "
 import { getServerEnv } from "../src/lib/env";
 import { buildFeedbackEmailPayload, escapeHtml, sendCommitteeFeedbackEmail } from "../src/lib/notifications/email";
 import {
+  formatFeedbackReferenceNumber,
+  logFeedbackToGoogleSheet,
+} from "../src/lib/notifications/google-sheets";
+import {
   processPublicFeedbackSubmission,
   resolveCorsOrigin,
 } from "../src/lib/notifications/public-feedback-handler";
@@ -61,23 +65,33 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     expect(escapeHtml(`'test'`)).toBe("&#39;test&#39;");
 
     const customSubjectEmail = buildFeedbackEmailPayload({
+      referenceNumber: "FB-0007 / AL-6 / Bldg 2 - 204",
       name: "Rajesh",
+      flat: "AL-6 / Bldg 2 - 204",
+      mobile: "+91 9820000001",
+      email: "rajesh@example.com",
       subject: "Lift maintenance request\r\nBcc: evil@example.com",
       message: "Please inspect lift #2",
       timestampIst: "29 Nov 2026, 01:05 pm",
     });
-    expect(customSubjectEmail.subject).toBe("Lift maintenance request Bcc: evil@example.com");
+    expect(customSubjectEmail.subject).toBe(
+      "[FB-0007 / AL-6 / Bldg 2 - 204] Lift maintenance request Bcc: evil@example.com"
+    );
+    expect(customSubjectEmail.text).toContain("Reference No.: FB-0007 / AL-6 / Bldg 2 - 204");
+    expect(customSubjectEmail.text).toContain("Building Number / Room Number: AL-6 / Bldg 2 - 204");
+    expect(customSubjectEmail.html).toContain("FB-0007 / AL-6 / Bldg 2 - 204");
 
     const waText = formatCommitteeFeedbackWhatsAppText({
+      referenceNumber: "FB-0007 / AL-6 / Bldg 2 - 204",
       name: "Rajesh",
-      flat: "AL-6/204",
+      flat: "AL-6 / Bldg 2 - 204",
       mobile: "+91 9820000001",
       subject: "Water tank",
       message: "Water pump check",
       timestampIst: "29 Nov 2026, 01:05 pm",
     });
     expect(waText).toBe(
-      "📩 New Feedback (website)\nName: Rajesh\nFlat: AL-6/204\nMobile: +91 9820000001\nSubject: Water tank\nMessage: Water pump check\nTime: 29 Nov 2026, 01:05 pm"
+      "📩 New Feedback (website)\nRef No.: FB-0007 / AL-6 / Bldg 2 - 204\nName: Rajesh\nBuilding / Room: AL-6 / Bldg 2 - 204\nMobile: +91 9820000001\nSubject: Water tank\nMessage: Water pump check\nTime: 29 Nov 2026, 01:05 pm"
     );
   });
 
@@ -95,10 +109,13 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     expect((await checkRateLimit(`pub_fb_hr:${hrIp}`, RATE_LIMIT_POLICIES.PUBLIC_FEEDBACK_HOURLY)).allowed).toBe(false);
   });
 
-  it("rejects unauthorized CORS origins, honeypot fills, missing consent, and >1000 char messages", async () => {
+  it("rejects unauthorized CORS origins, missing mandatory fields, honeypot fills, and >1000 char messages", async () => {
     const evilOrigin = await processPublicFeedbackSubmission(
       {
         name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "+91 9820000001",
+        email: "rajesh@example.com",
         message: "Valid feedback text",
         consent: true,
         turnstileToken: "valid_token_123",
@@ -107,9 +124,51 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     );
     expect(evilOrigin.status).toBe(403);
 
+    const missingFlat = await processPublicFeedbackSubmission(
+      {
+        name: "Rajesh",
+        mobile: "+91 9820000001",
+        email: "rajesh@example.com",
+        message: "Valid feedback text",
+        consent: true,
+        turnstileToken: "valid_token_123",
+      },
+      { ipAddress: "10.0.0.4", origin: "https://ashianasociety.com" }
+    );
+    expect(missingFlat.status).toBe(400);
+
+    const missingMobile = await processPublicFeedbackSubmission(
+      {
+        name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        email: "rajesh@example.com",
+        message: "Valid feedback text",
+        consent: true,
+        turnstileToken: "valid_token_123",
+      },
+      { ipAddress: "10.0.0.5", origin: "https://ashianasociety.com" }
+    );
+    expect(missingMobile.status).toBe(400);
+
+    const missingEmail = await processPublicFeedbackSubmission(
+      {
+        name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "+91 9820000001",
+        message: "Valid feedback text",
+        consent: true,
+        turnstileToken: "valid_token_123",
+      },
+      { ipAddress: "10.0.0.6", origin: "https://ashianasociety.com" }
+    );
+    expect(missingEmail.status).toBe(400);
+
     const honeypot = await processPublicFeedbackSubmission(
       {
         name: "Bot",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "+91 9820000001",
+        email: "bot@example.com",
         message: "Spam message here",
         consent: true,
         turnstileToken: "valid_token_123",
@@ -122,6 +181,9 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     const tooLong = await processPublicFeedbackSubmission(
       {
         name: "Rajesh",
+        flat: "AL-6 / Bldg 2 - 204",
+        mobile: "+91 9820000001",
+        email: "rajesh@example.com",
         message: "a".repeat(1001),
         consent: true,
         turnstileToken: "valid_token_123",
@@ -195,6 +257,7 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
         name: "Asha Deshmukh",
         flat: "Bldg 3 - 302",
         mobile: "+919820000302",
+        email: "asha@example.com",
         message: "<b>Hello</b> Committee, please check terrace waterproofing.",
         consent: true,
         turnstileToken: "valid_turnstile_tok",
@@ -206,6 +269,7 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
         whatsappNotifier: {
           async send(text) {
             expect(text).not.toContain("<b>");
+            expect(text).toContain("Ref No.: FB-");
             expect(text).toContain("Hello Committee, please check terrace waterproofing.");
             return { ok: true, provider: "cloud", deliveredCount: 1 };
           },
@@ -217,6 +281,7 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
     expect(outcome.status).toBe(200);
     expect(outcome.headers?.["Access-Control-Allow-Origin"]).toBe("https://ashianasociety.com");
     expect(outcome.body.ok).toBe(true);
+    expect(String(outcome.body.referenceNumber)).toMatch(/^FB-\d{4} \/ Bldg 3 - 302$/);
   });
 
   it("sets Reply-To on Resend email ONLY when visitor supplies an email", async () => {
@@ -332,7 +397,9 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
         const unconfigured = await processPublicFeedbackSubmission(
           {
             name: "Suhas Dhumal",
-            flat: "AL-6/3/16",
+            flat: "AL-6 / Bldg 3 - 316",
+            mobile: "+918655500007",
+            email: "suhas@example.com",
             message: "Testing unconfigured server delivery",
             consent: true,
             turnstileToken: "ashiana_turnstile_fallback_ok",
@@ -360,7 +427,9 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
         const emailOnly = await processPublicFeedbackSubmission(
           {
             name: "Suhas Dhumal",
-            flat: "AL-6/3/16",
+            flat: "AL-6 / Bldg 3 - 316",
+            mobile: "+918655500007",
+            email: "suhas@example.com",
             message: "Testing email-only automated delivery",
             consent: true,
             turnstileToken: "ashiana_turnstile_fallback_ok",
@@ -446,18 +515,69 @@ describe("Public Get-In-Touch Feedback API & Notifiers", () => {
           const okRes = await feedbackPostHandler(okReq);
           const json = (await okRes.json()) as {
             ok?: boolean;
+            referenceNumber?: string;
             channels?: { email?: { sent?: boolean }; whatsapp?: { sent?: boolean } };
           };
           expect(okRes.status).toBe(200);
           expect(okRes.headers.get("Access-Control-Allow-Origin")).toBe("https://ashianasociety.com");
           expect(json.ok).toBe(true);
+          expect(json.referenceNumber).toMatch(/^FB-\d{4} \/ AL-6\/3\/16$/);
           expect(json.channels?.email?.sent).toBe(true);
           expect(json.channels?.whatsapp?.sent).toBe(true);
           const resendPayload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body)) as { subject?: string };
-          expect(resendPayload.subject).toBe("Redevelopment query from AL-6/3/16");
+          expect(resendPayload.subject).toBe(`[${json.referenceNumber}] Redevelopment query from AL-6/3/16`);
         } finally {
           fetchSpy.mockRestore();
         }
+      }
+    );
+  });
+
+  it("formats 4-digit feedback reference numbers and logs sequential entries to Google Sheets webhook", async () => {
+    expect(formatFeedbackReferenceNumber(1, "AL-6 / Bldg 2 - 204")).toBe("FB-0001 / AL-6 / Bldg 2 - 204");
+    expect(formatFeedbackReferenceNumber("42", "  Bldg   4 - 102 ")).toBe("FB-0042 / Bldg 4 - 102");
+
+    await withTempEnv(
+      {
+        GOOGLE_SHEETS_WEBHOOK_URL: "https://script.google.com/macros/s/test-deploy/exec",
+      },
+      async () => {
+        const mockSheetsFetch = vi.fn().mockResolvedValue({
+          ok: true,
+          json: async () => ({
+            ok: true,
+            feedbackNumber: "0012",
+            referenceNumber: "FB-0012 / AL-6 / Bldg 2 - 204",
+          }),
+        });
+
+        const logged = await logFeedbackToGoogleSheet(
+          {
+            name: "Rajesh Kulkarni",
+            buildingRoom: "AL-6 / Bldg 2 - 204",
+            mobile: "+91 9820000001",
+            email: "rajesh@example.com",
+            subject: "Parking",
+            message: "Checking assigned slot numbering",
+            timestampIst: "03 Dec 2026, 09:20 am",
+          },
+          mockSheetsFetch as unknown as typeof fetch
+        );
+
+        expect(logged).toEqual({
+          ok: true,
+          provider: "apps-script",
+          feedbackNumber: "0012",
+          referenceNumber: "FB-0012 / AL-6 / Bldg 2 - 204",
+          loggedToSheet: true,
+        });
+        expect(mockSheetsFetch).toHaveBeenCalledWith(
+          "https://script.google.com/macros/s/test-deploy/exec",
+          expect.objectContaining({
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+          })
+        );
       }
     );
   });

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sendCommitteeFeedbackEmail, type EmailSendResult } from "@/lib/notifications/email";
+import { logFeedbackToGoogleSheet } from "@/lib/notifications/google-sheets";
 import {
   createWhatsAppNotifier,
   formatCommitteeFeedbackWhatsAppText,
@@ -92,24 +93,22 @@ export function buildCorsHeaders(allowedOrigin: string): Record<string, string> 
 export const publicFeedbackSchema = z
   .object({
     name: z.string().trim().min(2, "Name is required (min 2 characters).").max(100),
-    flat: z.string().trim().max(40).optional().default(""),
+    flat: z.string().trim().min(2, "Building Number / Room Number is required.").max(40),
     mobile: z
       .string()
       .trim()
+      .min(7, "Mobile number is required.")
       .max(20)
       .refine(
-        (v) => v.length === 0 || /^[+\d\s()-]{7,20}$/.test(v),
+        (v) => /^[+\d\s()-]{7,20}$/.test(v) && v.replace(/\D/g, "").length >= 7,
         "Mobile number contains invalid characters."
-      )
-      .optional()
-      .default(""),
+      ),
     email: z
       .string()
       .trim()
+      .min(1, "Email address is required.")
       .max(160)
-      .refine((v) => v.length === 0 || z.string().email().safeParse(v).success, "Invalid email address.")
-      .optional()
-      .default(""),
+      .email("Invalid email address."),
     subject: z.string().trim().max(140).optional().default(""),
     message: z.string().trim().min(5, "Message must be at least 5 characters.").max(1000),
     consent: z.literal(true, {
@@ -123,6 +122,7 @@ export const publicFeedbackSchema = z
 export interface PublicFeedbackDeps {
   emailSender?: typeof sendCommitteeFeedbackEmail;
   whatsappNotifier?: WhatsAppNotifier;
+  sheetsLogger?: typeof logFeedbackToGoogleSheet;
   botVerifier?: typeof verifyPublicBotProtection;
   rateLimiter?: typeof checkRateLimit;
   retryDelayMs?: number;
@@ -212,16 +212,32 @@ export async function processPublicFeedbackSubmission(
   const cleanSubject = sanitizePlainText(input.subject);
   const cleanMessage = sanitizePlainText(input.message);
 
-  if (cleanName.length < 2 || cleanMessage.length < 5) {
+  if (cleanName.length < 2 || cleanFlat.length < 2 || cleanMessage.length < 5) {
     return {
       status: 400,
       headers: corsHeaders,
-      body: { ok: false, error: "Name or message is invalid after sanitization." },
+      body: { ok: false, error: "Name, Building/Room number, or message is invalid after sanitization." },
     };
   }
 
   const timestampIst = formatIstTimestamp();
+  const sheetsLogger = deps.sheetsLogger ?? logFeedbackToGoogleSheet;
+  const sheetResult = await sheetsLogger({
+    name: cleanName,
+    buildingRoom: cleanFlat,
+    mobile: cleanMobile,
+    email: cleanEmail,
+    subject: cleanSubject || `Feedback from ${cleanFlat}`,
+    message: cleanMessage,
+    timestampIst,
+    source: "ashianasociety.com/api",
+  });
+
+  const referenceNumber = sheetResult.referenceNumber;
+  const feedbackNumber = sheetResult.feedbackNumber;
+
   const whatsAppText = formatCommitteeFeedbackWhatsAppText({
+    referenceNumber,
     name: cleanName,
     flat: cleanFlat,
     mobile: cleanMobile,
@@ -238,10 +254,12 @@ export async function processPublicFeedbackSubmission(
     WhatsAppSendResult & { attempts: number },
   ] = await Promise.all([
     emailSender({
+      referenceNumber,
+      feedbackNumber,
       name: cleanName,
       flat: cleanFlat,
       mobile: cleanMobile,
-      email: cleanEmail || undefined,
+      email: cleanEmail,
       subject: cleanSubject || undefined,
       message: cleanMessage,
       timestampIst,
@@ -294,6 +312,8 @@ export async function processPublicFeedbackSubmission(
     headers: corsHeaders,
     body: {
       ok: true,
+      referenceNumber,
+      feedbackNumber,
       message:
         emailResult.ok && whatsappResult.ok
           ? "Thank you! Your feedback has been emailed and forwarded to the Managing Committee on WhatsApp."
@@ -305,6 +325,7 @@ export async function processPublicFeedbackSubmission(
       channels: {
         email: { sent: emailResult.ok, provider: emailResult.provider },
         whatsapp: { sent: whatsappResult.ok, provider: whatsappResult.provider },
+        sheets: { logged: sheetResult.loggedToSheet, provider: sheetResult.provider },
       },
     },
   };

@@ -1,6 +1,8 @@
 import nodemailer from "nodemailer";
 
 export interface CommitteeFeedbackEmailInput {
+  referenceNumber?: string;
+  feedbackNumber?: string;
   name: string;
   flat?: string;
   mobile?: string;
@@ -38,19 +40,21 @@ export function buildFeedbackEmailPayload(input: CommitteeFeedbackEmailInput): {
   const safeFlat = input.flat && input.flat.length > 0 ? input.flat : "Not provided";
   const safeMobile = input.mobile && input.mobile.length > 0 ? input.mobile : "Not provided";
   const safeEmail = input.email && input.email.length > 0 ? input.email : "Not provided";
+  const safeRef = input.referenceNumber ? stripHeaderInjection(input.referenceNumber) : "";
 
   const rawSubject = input.subject ? stripHeaderInjection(input.subject) : "";
-  const subject = (
+  const baseSubject =
     rawSubject.length > 0
       ? rawSubject
-      : stripHeaderInjection(`[Ashiana CHS Feedback] ${input.name}${input.flat ? ` (${input.flat})` : ""}`)
-  ).slice(0, 140);
+      : stripHeaderInjection(`[Ashiana CHS Feedback] ${input.name}${input.flat ? ` (${input.flat})` : ""}`);
+  const subject = (safeRef ? `[${safeRef}] ${baseSubject}` : baseSubject).slice(0, 180);
 
   const text = [
     "New Feedback Submitted on ashianasociety.com",
     "--------------------------------------------",
+    ...(safeRef ? [`Reference No.: ${safeRef}`] : []),
     `Name: ${input.name}`,
-    `Flat/Wing: ${safeFlat}`,
+    `Building Number / Room Number: ${safeFlat}`,
     `Mobile: ${safeMobile}`,
     `Email: ${safeEmail}`,
     `Time (IST): ${input.timestampIst}`,
@@ -59,6 +63,10 @@ export function buildFeedbackEmailPayload(input: CommitteeFeedbackEmailInput): {
     input.message,
   ].join("\n");
 
+  const refRowHtml = safeRef
+    ? `<tr><td style="padding:6px 0;color:#475569;"><strong>Reference No.</strong></td><td style="padding:6px 0;"><strong style="color:#0f766e;">${escapeHtml(safeRef)}</strong></td></tr>\n      `
+    : "";
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
@@ -66,8 +74,8 @@ export function buildFeedbackEmailPayload(input: CommitteeFeedbackEmailInput): {
   <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-top:4px solid #d97706;border-radius:10px;padding:24px;">
     <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">New Website Feedback — Ashiana CHS</h2>
     <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:16px;">
-      <tr><td style="padding:6px 0;color:#475569;width:120px;"><strong>Name</strong></td><td style="padding:6px 0;">${escapeHtml(input.name)}</td></tr>
-      <tr><td style="padding:6px 0;color:#475569;"><strong>Flat / Wing</strong></td><td style="padding:6px 0;">${escapeHtml(safeFlat)}</td></tr>
+      ${refRowHtml}<tr><td style="padding:6px 0;color:#475569;width:165px;"><strong>Name</strong></td><td style="padding:6px 0;">${escapeHtml(input.name)}</td></tr>
+      <tr><td style="padding:6px 0;color:#475569;"><strong>Building / Room No.</strong></td><td style="padding:6px 0;">${escapeHtml(safeFlat)}</td></tr>
       <tr><td style="padding:6px 0;color:#475569;"><strong>Mobile</strong></td><td style="padding:6px 0;">${escapeHtml(safeMobile)}</td></tr>
       <tr><td style="padding:6px 0;color:#475569;"><strong>Email</strong></td><td style="padding:6px 0;">${escapeHtml(safeEmail)}</td></tr>
       <tr><td style="padding:6px 0;color:#475569;"><strong>Time (IST)</strong></td><td style="padding:6px 0;">${escapeHtml(input.timestampIst)}</td></tr>

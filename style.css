@@ -4614,6 +4614,62 @@ nav a {
     transform: scale(1.03);
 }
 
+/* Feedback confirmation reference number box */
+.fb-toast-msg {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.fb-ref-box {
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background-color: #FFFFFF;
+    border: 1px solid #86EFAC;
+    border-radius: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.fb-ref-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #15803D;
+}
+
+.fb-ref-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0F3D33;
+    background-color: #ECFDF5;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    border: 1px solid #A7F3D0;
+    word-break: break-word;
+}
+
+.fb-ref-copy-btn {
+    border: 1px solid #16A34A;
+    background-color: #16A34A;
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.fb-ref-copy-btn:hover {
+    background-color: #15803D;
+    transform: translateY(-1px);
+}
+
 /* Scroll-triggered section & card reveals (added dynamically by script.js) */
 .reveal-pending {
     opacity: 0;

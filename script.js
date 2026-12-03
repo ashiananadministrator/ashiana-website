@@ -614,7 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showToast(kind, text) {
+    function showToast(kind, text, referenceNumber) {
         if (!toastEl) return;
         const kindClass =
             kind === 'success'
@@ -623,8 +623,122 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? 'alert-info'
                     : 'alert-error';
         toastEl.className = `alert-box ${kindClass}`;
-        toastEl.textContent = text;
+        toastEl.textContent = '';
+
+        const msgEl = document.createElement('p');
+        msgEl.className = 'fb-toast-msg';
+        msgEl.textContent = text;
+        toastEl.appendChild(msgEl);
+
+        if (kind === 'success' && referenceNumber) {
+            const refBox = document.createElement('div');
+            refBox.className = 'fb-ref-box';
+
+            const refLeft = document.createElement('div');
+            refLeft.style.display = 'flex';
+            refLeft.style.flexWrap = 'wrap';
+            refLeft.style.alignItems = 'center';
+            refLeft.style.gap = '0.45rem';
+
+            const refLabel = document.createElement('span');
+            refLabel.className = 'fb-ref-label';
+            refLabel.textContent = 'Reference Number:';
+
+            const refCode = document.createElement('code');
+            refCode.className = 'fb-ref-code';
+            refCode.textContent = referenceNumber;
+
+            refLeft.appendChild(refLabel);
+            refLeft.appendChild(refCode);
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'fb-ref-copy-btn';
+            copyBtn.textContent = 'Copy Ref No.';
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(referenceNumber);
+                        copyBtn.textContent = 'Copied!';
+                        window.setTimeout(() => {
+                            copyBtn.textContent = 'Copy Ref No.';
+                        }, 2000);
+                    }
+                } catch {
+                    copyBtn.textContent = 'Select & Copy';
+                }
+            });
+
+            refBox.appendChild(refLeft);
+            refBox.appendChild(copyBtn);
+            toastEl.appendChild(refBox);
+        }
+
         toastEl.style.display = 'block';
+    }
+
+    function generateFallbackFeedbackNumber() {
+        if (window.crypto && window.crypto.getRandomValues) {
+            const arr = new Uint32Array(1);
+            window.crypto.getRandomValues(arr);
+            return String(1 + (arr[0] % 9999)).padStart(4, '0');
+        }
+        return String(Math.floor(1 + Math.random() * 9999)).padStart(4, '0');
+    }
+
+    function formatFeedbackReferenceNumber(seqDigits, buildingRoom) {
+        const padded = String(seqDigits).replace(/[^\d]/g, '').padStart(4, '0') || '0001';
+        const cleanUnit = buildingRoom.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+        return `FB-${padded} / ${cleanUnit}`;
+    }
+
+    function getIstTimestampString() {
+        try {
+            return new Intl.DateTimeFormat('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true,
+            }).format(new Date());
+        } catch {
+            return new Date().toISOString();
+        }
+    }
+
+    async function logFeedbackToGoogleSheet(entry) {
+        const sheetsUrl = (window.ASHIANA_SHEETS_WEBHOOK_URL || '').trim();
+        const fallbackSeq = generateFallbackFeedbackNumber();
+        const fallbackRef = formatFeedbackReferenceNumber(fallbackSeq, entry.buildingRoom);
+        if (!sheetsUrl) {
+            return { feedbackNumber: fallbackSeq, referenceNumber: fallbackRef, logged: false };
+        }
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerId = controller ? window.setTimeout(() => controller.abort(), 7000) : null;
+        try {
+            const res = await fetch(sheetsUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(entry),
+                ...(controller ? { signal: controller.signal } : {}),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.ok && data.referenceNumber && data.feedbackNumber) {
+                return {
+                    feedbackNumber: String(data.feedbackNumber),
+                    referenceNumber: String(data.referenceNumber),
+                    logged: true,
+                };
+            }
+        } catch {
+            // Fall back cleanly so email delivery still proceeds
+        } finally {
+            if (timerId !== null) window.clearTimeout(timerId);
+        }
+        return { feedbackNumber: fallbackSeq, referenceNumber: fallbackRef, logged: false };
     }
 
     form.addEventListener('submit', async (e) => {
@@ -645,13 +759,18 @@ document.addEventListener('DOMContentLoaded', () => {
             nameEl?.focus();
             return;
         }
-        if (mobile && !/^[+\d\s()-]{7,20}$/.test(mobile)) {
-            showToast('error', 'Please enter a valid mobile number.');
+        if (flat.length < 2 || flat.length > 40) {
+            showToast('error', 'Please enter your mandatory Building Number / Room Number (e.g. AL-6 / Bldg 2 - 204).');
+            flatEl?.focus();
+            return;
+        }
+        if (!mobile || !/^[+\d\s()-]{7,20}$/.test(mobile) || mobile.replace(/\D/g, '').length < 7) {
+            showToast('error', 'Please enter a valid mandatory mobile number (e.g. +91 98XXXXXXXX).');
             mobileEl?.focus();
             return;
         }
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showToast('error', 'Please enter a valid email address.');
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showToast('error', 'Please enter a valid mandatory email address.');
             emailEl?.focus();
             return;
         }
@@ -702,14 +821,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (submitLabel) submitLabel.textContent = 'Sending...';
 
+        const timestampIst = getIstTimestampString();
+        let sheetInfo = null;
+        if (isFormSubmit) {
+            sheetInfo = await logFeedbackToGoogleSheet({
+                name,
+                buildingRoom: flat,
+                flat,
+                mobile,
+                email,
+                subject,
+                message,
+                timestampIst,
+                source: 'ashianasociety.com',
+            });
+        }
+
         const payload = isFormSubmit
             ? {
-                  name,
-                  flat: flat || 'Not provided',
-                  mobile: mobile || 'Not provided',
-                  ...(email ? { email } : {}),
-                  message,
-                  _subject: subject,
+                  Reference_Number: sheetInfo.referenceNumber,
+                  Feedback_Number: sheetInfo.feedbackNumber,
+                  Name: name,
+                  Building_Number_Room_Number: flat,
+                  Mobile: mobile,
+                  email,
+                  Subject: subject,
+                  Submitted_IST: timestampIst,
+                  Message: message,
+                  _subject: `[${sheetInfo.referenceNumber}] ${subject}`,
                   _template: 'table',
                   _captcha: 'false',
                   _honey: websiteUrl,
@@ -756,10 +895,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            const finalRefNumber = isFormSubmit
+                ? sheetInfo.referenceNumber
+                : (data.referenceNumber ||
+                    formatFeedbackReferenceNumber(generateFallbackFeedbackNumber(), flat));
+
             showToast(
                 'success',
                 (!isFormSubmit && data.message) ||
-                    'Thank you! Your feedback has been sent automatically to committee@ashianasociety.com.'
+                    'Thank you! Your feedback has been sent automatically to committee@ashianasociety.com. Please save your reference number below.',
+                finalRefNumber
             );
             form.reset();
             if (charCounterEl) charCounterEl.textContent = '0 / 1000';

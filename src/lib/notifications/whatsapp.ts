@@ -10,6 +10,7 @@ export interface WhatsAppNotifier {
 }
 
 export interface CommitteeFeedbackWhatsAppInput {
+  referenceNumber?: string;
   name: string;
   flat?: string;
   mobile?: string;
@@ -37,8 +38,9 @@ export function formatCommitteeFeedbackWhatsAppText(input: CommitteeFeedbackWhat
 
   return [
     "📩 New Feedback (website)",
+    ...(input.referenceNumber && input.referenceNumber.length > 0 ? [`Ref No.: ${input.referenceNumber}`] : []),
     `Name: ${input.name}`,
-    `Flat: ${flatVal}`,
+    `Building / Room: ${flatVal}`,
     `Mobile: ${mobileVal}`,
     ...(input.subject && input.subject.length > 0 ? [`Subject: ${input.subject}`] : []),
     `Message: ${input.message}`,

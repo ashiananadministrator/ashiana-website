@@ -18,19 +18,17 @@ declare global {
 
 const clientFeedbackSchema = z.object({
   name: z.string().trim().min(2, "Name is required (min 2 characters)").max(100),
-  flat: z.string().trim().max(40).optional(),
+  flat: z.string().trim().min(2, "Building Number / Room Number is required").max(40),
   mobile: z
     .string()
     .trim()
+    .min(7, "Mobile number is required")
     .max(20)
-    .refine((v) => v.length === 0 || /^[+\d\s()-]{7,20}$/.test(v), "Invalid mobile number")
-    .optional(),
-  email: z
-    .string()
-    .trim()
-    .max(160)
-    .refine((v) => v.length === 0 || z.string().email().safeParse(v).success, "Valid email required")
-    .optional(),
+    .refine(
+      (v) => /^[+\d\s()-]{7,20}$/.test(v) && v.replace(/\D/g, "").length >= 7,
+      "Valid mobile number required"
+    ),
+  email: z.string().trim().min(1, "Email is required").max(160).email("Valid email required"),
   subject: z.string().trim().min(3, "Subject is required (min 3 characters)").max(140, "Max 140 characters"),
   message: z.string().trim().min(5, "Message must be at least 5 characters").max(1000, "Max 1000 characters"),
   consent: z.literal(true, {
@@ -52,6 +50,8 @@ export function PublicInquiryForm() {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [feedbackMsg, setFeedbackMsg] = useState("");
+  const [referenceNumber, setReferenceNumber] = useState("");
+  const [copiedRef, setCopiedRef] = useState(false);
 
   const turnstileRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -78,6 +78,8 @@ export function PublicInquiryForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedbackMsg("");
+    setReferenceNumber("");
+    setCopiedRef(false);
 
     const resolvedToken = siteKey
       ? turnstileToken
@@ -87,9 +89,9 @@ export function PublicInquiryForm() {
 
     const check = clientFeedbackSchema.safeParse({
       name,
-      flat: flat || undefined,
-      mobile: mobile || undefined,
-      email: email || undefined,
+      flat,
+      mobile,
+      email,
       subject,
       message,
       consent,
@@ -120,7 +122,12 @@ export function PublicInquiryForm() {
         }),
       });
 
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+        referenceNumber?: string;
+      };
       if (!res.ok || !data.ok) {
         setStatus("error");
         setFeedbackMsg(data.error ?? "Unable to submit feedback right now.");
@@ -129,6 +136,7 @@ export function PublicInquiryForm() {
 
       setStatus("success");
       setFeedbackMsg(data.message ?? "Feedback sent to the Managing Committee.");
+      setReferenceNumber(data.referenceNumber ?? "");
       setName("");
       setFlat("");
       setMobile("");
@@ -190,15 +198,17 @@ export function PublicInquiryForm() {
         </div>
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="fb-flat">
-            Flat / Wing no. (optional)
+            Building Number / Room Number <span className="text-rose-600">*</span>
           </label>
           <input
             id="fb-flat"
+            required
+            minLength={2}
             maxLength={40}
             value={flat}
             onChange={(e) => setFlat(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-            placeholder="e.g., AL-6 / Bldg 2 - 204"
+            placeholder="e.g. AL-6 / Bldg 2 - 204"
           />
         </div>
       </div>
@@ -206,11 +216,13 @@ export function PublicInquiryForm() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="fb-mobile">
-            Mobile (optional)
+            Mobile <span className="text-rose-600">*</span>
           </label>
           <input
             id="fb-mobile"
             type="tel"
+            required
+            minLength={7}
             maxLength={20}
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
@@ -220,11 +232,12 @@ export function PublicInquiryForm() {
         </div>
         <div>
           <label className="mb-1 block text-xs font-semibold text-slate-700" htmlFor="fb-email">
-            Email (optional, for reply)
+            Email <span className="text-rose-600">*</span>
           </label>
           <input
             id="fb-email"
             type="email"
+            required
             maxLength={160}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -298,18 +311,45 @@ export function PublicInquiryForm() {
       <div role="status" aria-live="polite">
         {feedbackMsg && (
           <div
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${
+            className={`space-y-2 rounded-lg px-3 py-2.5 text-xs font-medium ${
               status === "success"
                 ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                 : "bg-rose-50 text-rose-800 border border-rose-200"
             }`}
           >
-            {status === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-2">
+              {status === "success" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{feedbackMsg}</span>
+            </div>
+            {status === "success" && referenceNumber && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-emerald-200 bg-white px-2.5 py-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-bold uppercase tracking-wide text-emerald-700">Reference Number:</span>
+                  <code className="rounded bg-emerald-50 px-1.5 py-0.5 font-mono font-bold text-slate-900">
+                    {referenceNumber}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(referenceNumber);
+                      setCopiedRef(true);
+                      window.setTimeout(() => setCopiedRef(false), 2000);
+                    } catch {
+                      setCopiedRef(false);
+                    }
+                  }}
+                  className="rounded bg-emerald-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                >
+                  {copiedRef ? "Copied!" : "Copy Ref No."}
+                </button>
+              </div>
             )}
-            <span>{feedbackMsg}</span>
           </div>
         )}
       </div>

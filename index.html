@@ -12,7 +12,7 @@
     <meta name="robots" content="index, follow">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="style.css?v=20261202d">
+    <link rel="stylesheet" href="style.css?v=20261203b">
     
     <!-- FontAwesome Icons for modern aesthetic -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -1459,19 +1459,19 @@
                                 <input type="text" id="fbName" name="name" class="form-control" required minlength="2" maxlength="100" placeholder="e.g. Rajesh Kulkarni" autocomplete="name">
                             </div>
                             <div class="form-group">
-                                <label for="fbFlat" data-i18n="fb_label_flat">Flat / Wing no. (optional)</label>
-                                <input type="text" id="fbFlat" name="flat" class="form-control" maxlength="40" placeholder="e.g. AL-6 / Bldg 2 - 204">
+                                <label for="fbFlat"><span data-i18n="fb_label_flat">Building Number / Room Number</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
+                                <input type="text" id="fbFlat" name="flat" class="form-control" required minlength="2" maxlength="40" placeholder="e.g. AL-6 / Bldg 2 - 204">
                             </div>
                         </div>
 
                         <div class="form-row-2">
                             <div class="form-group">
-                                <label for="fbMobile" data-i18n="fb_label_mobile">Mobile (optional)</label>
-                                <input type="tel" id="fbMobile" name="mobile" class="form-control" maxlength="20" placeholder="+91 98XXXXXXXX" autocomplete="tel">
+                                <label for="fbMobile"><span data-i18n="fb_label_mobile">Mobile</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
+                                <input type="tel" id="fbMobile" name="mobile" class="form-control" required minlength="7" maxlength="20" placeholder="+91 98XXXXXXXX" autocomplete="tel">
                             </div>
                             <div class="form-group">
-                                <label for="fbEmail" data-i18n="fb_label_email">Email (optional, for reply)</label>
-                                <input type="email" id="fbEmail" name="email" class="form-control" maxlength="160" placeholder="you@example.com" autocomplete="email">
+                                <label for="fbEmail"><span data-i18n="fb_label_email">Email</span> <span aria-hidden="true" style="color:#DC2626;">*</span></label>
+                                <input type="email" id="fbEmail" name="email" class="form-control" required maxlength="160" placeholder="you@example.com" autocomplete="email">
                             </div>
                         </div>
 
@@ -1620,14 +1620,15 @@
         <i class="fas fa-chevron-up"></i>
     </button>
 
-    <!-- Feedback Backend & Turnstile Configuration (set ASHIANA_FEEDBACK_API_URL when frontend is on GitHub Pages and Next.js backend is hosted on Vercel/Node) -->
+    <!-- Feedback Backend, Google Sheets Log & Turnstile Configuration -->
     <script>
         window.ASHIANA_FEEDBACK_API_URL = window.ASHIANA_FEEDBACK_API_URL || '';
+        window.ASHIANA_SHEETS_WEBHOOK_URL = window.ASHIANA_SHEETS_WEBHOOK_URL || '';
         window.ASHIANA_TURNSTILE_SITE_KEY = window.ASHIANA_TURNSTILE_SITE_KEY || '';
     </script>
 
     <!-- Scripts -->
-    <script src="translations.js?v=20261203"></script>
-    <script src="script.js?v=20261202h"></script>
+    <script src="translations.js?v=20261203b"></script>
+    <script src="script.js?v=20261203b"></script>
 </body>
 </html>
