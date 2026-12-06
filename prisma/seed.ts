@@ -139,24 +139,6 @@ async function main() {
   });
 
   await prisma.notice.upsert({
-    where: { slug: "triarch-pmc-appointment-letter" },
-    update: {},
-    create: {
-      id: generateUuidV7(),
-      title: "PMC Appointment Letter Issued to M/s. TriArch Design Studio (27 Nov 2026)",
-      slug: "triarch-pmc-appointment-letter",
-      summary:
-        "Official Letter of Appointment (Ref. No. ASHIANA/PMC/006/2026-27) dated 27 Nov 2026 issued to M/s. TriArch Design Studio pursuant to the 2nd SGBM resolution.",
-      contentSanitized:
-        "<p>Pursuant to the unanimous resolution passed at the 2nd SGBM held on 22 Nov 2026, Ashiana CHS has formally issued the Letter of Appointment (Ref. No. ASHIANA/PMC/006/2026-27) dated 27 Nov 2026 to M/s. TriArch Design Studio (TriArch D.S) as Project Management Consultant (PMC).</p>",
-      category: "REDEVELOPMENT",
-      classification: "PUBLIC_CIRCULAR",
-      publishedById: adminUser.id,
-      isPinned: true,
-    },
-  });
-
-  await prisma.notice.upsert({
     where: { slug: "2nd-sgbm-minutes-pmc-appointment" },
     update: {},
     create: {
