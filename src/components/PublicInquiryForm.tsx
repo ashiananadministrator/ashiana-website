@@ -92,7 +92,12 @@ export function PublicInquiryForm() {
   }, [siteKey]);
 
   useEffect(() => {
+    const FEEDBACK_COUNT_RESET_EPOCH = "2026-12-06-1";
     try {
+      if (window.localStorage.getItem("ashiana_feedback_count_epoch") !== FEEDBACK_COUNT_RESET_EPOCH) {
+        window.localStorage.setItem("ashiana_feedback_count", "0");
+        window.localStorage.setItem("ashiana_feedback_count_epoch", FEEDBACK_COUNT_RESET_EPOCH);
+      }
       const saved = parseInt(window.localStorage.getItem("ashiana_feedback_count") || "0", 10);
       if (!Number.isNaN(saved) && saved >= 0) setFeedbackCount(saved);
     } catch {
@@ -111,16 +116,14 @@ export function PublicInquiryForm() {
     fetch("https://countapi.mileshilliard.com/api/v1/get/ashiana_society_feedback_counter")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { value?: number } | null) => {
-        if (data && typeof data.value === "number") {
-          setFeedbackCount((prev) => {
-            const next = Math.max(prev, data.value!);
-            try {
-              window.localStorage.setItem("ashiana_feedback_count", String(next));
-            } catch {
-              // ignore
-            }
-            return next;
-          });
+        if (data && typeof data.value === "number" && data.value >= 0) {
+          const next = data.value;
+          setFeedbackCount(next);
+          try {
+            window.localStorage.setItem("ashiana_feedback_count", String(next));
+          } catch {
+            // ignore
+          }
         }
       })
       .catch(() => {

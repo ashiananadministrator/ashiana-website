@@ -592,6 +592,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let turnstileToken = '';
     const siteKey = window.ASHIANA_TURNSTILE_SITE_KEY || '';
     const FEEDBACK_COUNT_KEY = 'ashiana_feedback_count';
+    const FEEDBACK_COUNT_EPOCH_KEY = 'ashiana_feedback_count_epoch';
+    const FEEDBACK_COUNT_RESET_EPOCH = '2026-12-06-1';
+    if (localStorage.getItem(FEEDBACK_COUNT_EPOCH_KEY) !== FEEDBACK_COUNT_RESET_EPOCH) {
+        localStorage.setItem(FEEDBACK_COUNT_KEY, '0');
+        localStorage.setItem(FEEDBACK_COUNT_EPOCH_KEY, FEEDBACK_COUNT_RESET_EPOCH);
+    }
     let currentFeedbackCount = Math.max(0, parseInt(localStorage.getItem(FEEDBACK_COUNT_KEY) || '0', 10) || 0);
 
     function renderFeedbackCounter(langOverride) {
@@ -607,10 +613,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function setFeedbackCounterValue(nextVal) {
+    function setFeedbackCounterValue(nextVal, authoritative = false) {
         const num = parseInt(nextVal, 10);
         if (Number.isNaN(num) || num < 0) return;
-        currentFeedbackCount = Math.max(currentFeedbackCount, num);
+        currentFeedbackCount = authoritative ? num : Math.max(currentFeedbackCount, num);
         localStorage.setItem(FEEDBACK_COUNT_KEY, String(currentFeedbackCount));
         renderFeedbackCounter();
     }
@@ -645,7 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (resp.ok) {
                     const data = await resp.json().catch(() => null);
                     if (data && typeof data.feedbackCount === 'number') {
-                        setFeedbackCounterValue(data.feedbackCount);
+                        setFeedbackCounterValue(data.feedbackCount, true);
                         return;
                     }
                 }
@@ -664,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resp.ok) {
                 const data = await resp.json().catch(() => null);
                 if (data && typeof data.value === 'number') {
-                    setFeedbackCounterValue(data.value);
+                    setFeedbackCounterValue(data.value, true);
                 }
             }
         } catch {
